@@ -233,6 +233,7 @@ nav .nb{position:absolute;top:0;left:50%;margin-left:6px;background:var(--up);co
 .cpl input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #333}
 /* 📌 소목표 */
 .subs{flex-basis:100%;margin:-2px 0 2px 32px}
+.subsw{font-weight:700} .subsw.on{background:color-mix(in srgb,var(--k) 18%,var(--chip));color:color-mix(in srgb,var(--k) 80%,var(--ink))}
 .subtog{border:0;background:none;padding:2px 0;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .subbar{display:inline-block;width:64px;height:6px;border-radius:99px;background:var(--chip);overflow:hidden;vertical-align:middle} .subbar i{display:block;height:100%;background:var(--bk,var(--accent))}
 .subrow{display:flex;align-items:center;gap:7px;font-size:13px;padding:3px 0;cursor:pointer} .subrow input{width:16px;height:16px;margin:0;flex:none}
@@ -925,7 +926,7 @@ function renderTagPick(){
 const subsOf = k => ((layout().subs||{})[k]) || [];
 function setSubs(k, list){ const L=layout(); L.subs=L.subs||{}; if (list.length) L.subs[k]=list; else delete L.subs[k]; keepLayout(L); saveLayout(L); }
 function subsBlock(k){
-  const list=subsOf(k); if (!list.length) return '';
+  const list=subsOf(k); if (!list.length || layout().subsOff) return '';
   const done=list.filter(x=>x.done).length, open=(S.subOpen||{})[k];
   return `<div class="subs"><button class="subtog" data-subtog="${esc(k)}">${open?'▾':'▸'} 소목표 ${done}/${list.length}<span class="subbar"><i style="width:${Math.round(done/list.length*100)}%"></i></span></button>
     ${open?`${list.map(x=>`<label class="subrow ${x.done?'done':''}"><input type="checkbox" class="subchk" data-sub="${esc(k)}|${esc(x.id)}" ${x.done?'checked':''}><span>${linkify(x.text)}</span><button class="x" data-subdel="${esc(k)}|${esc(x.id)}" title="빼기">✕</button></label>`).join('')}
@@ -1025,7 +1026,7 @@ function checklistCard(){
   const dc = n => dd.filter(x=>x<=n).length;
   const dHtml = dd.some(n=>n<=14) ? `<span class="sep">│</span><span class="dtag r dcnt" title="3일 안에 마감">3일 내 <b>${dc(3)}</b></span><span class="dtag o dcnt" title="7일 안에 마감">7일 내 <b>${dc(7)}</b></span><span class="dtag y dcnt" title="14일 안에 마감">14일 내 <b>${dc(14)}</b></span>` : '';
   return `<details class="card checklist ${ed?'editing':''}" ${ccol('check')} ${S.checkOpen===false?'':'open'}><summary class="cksum">${cardGrip('check')}✅ 체크리스트 ${counts}${dHtml}<span class="sp"></span>
-      <button class="tbtn edbtn" id="todo-new" title="할 일 추가">＋</button>${editBtn('check')}<span class="chev" title="눌러서 접기/펴기">▾</span></summary>${balance}${advHtml}${warn}
+      <button class="tbtn edbtn subsw ${L.subsOff?'':'on'}" id="subs-toggle" title="소목표 보이기/숨기기">📌 소목표 ${L.subsOff?'끔':'켬'}</button><button class="tbtn edbtn" id="todo-new" title="할 일 추가">＋</button>${editBtn('check')}<span class="chev" title="눌러서 접기/펴기">▾</span></summary>${balance}${advHtml}${warn}
     ${tf?`<div class="ckfilter">🏷️ ${tagPill(tagDefs().find(t=>t.id===tf), `data-ctag="${tf}"`, true)} 태그만 보는 중<button class="tbtn" data-ctag="${tf}" style="margin-left:auto">✕ 전체 보기</button></div>`:''}
     ${ed?`<div class="tools" style="margin:0 0 6px"><button class="tbtn" id="bucket-add">＋ 칸 추가</button>${lateOn?'':'<button class="tbtn" id="late-on">⚠️ 지난 일정 칸 다시 켜기</button>'}<span class="faint" style="margin-left:auto">⠿ 항목 끌기 · ✏️ 칸 이름 · ━ 길이</span></div>`:''}
     ${rz('check', cards, 'ckbody', ed)}</details>`;
@@ -1792,6 +1793,7 @@ document.addEventListener('click', async e => {
   if (t.id==='ge-save'){ if (await galCall('uiGalleryEdit', [ds.post, {date:$('#ge-date').value, area:$('#ge-area').value}], '저장했어요')) galPostSheet(ds.post); return; }
   if (ds.gpdel){ if (!confirm('이 사진을 뺄까요? (드라이브 휴지통으로 가요)')) return; S.galEditOpen=true; if (await galCall('uiGalleryDeletePhoto', [ds.gpdel], '뺐어요')) galPostSheet(S.galOpen); return; }
   if (t.id==='ge-del'){ if (!confirm('이 게시물을 지울까요? 사진은 드라이브 휴지통으로 가요(30일 안에 되살릴 수 있어요).')) return; closeSheet(); await galCall('uiGalleryDelete', [ds.post], '지웠어요'); render(); return; }
+  if (t.id==='subs-toggle'){ e.preventDefault(); const L=layout(); L.subsOff=!L.subsOff; keepLayout(L); const y=window.scrollY; render(); window.scrollTo(0,y); saveLayout(L); toast(L.subsOff?'📌 소목표 숨김':'📌 소목표 보이기'); return; }
   if (ds.subtog){ S.subOpen=S.subOpen||{}; S.subOpen[ds.subtog]=!S.subOpen[ds.subtog]; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if (ds.subdel){ e.preventDefault(); const i=ds.subdel.indexOf('|'), k=ds.subdel.slice(0,i), sid=ds.subdel.slice(i+1); setSubs(k, subsOf(k).filter(x=>x.id!==sid)); subRefresh(k); return; }
   if (ds.subadd){ subAdd(ds.subadd, document.querySelector(`#sheet .subnew[data-subnew="${CSS.escape(ds.subadd)}"]`)); return; }
