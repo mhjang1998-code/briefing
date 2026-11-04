@@ -233,6 +233,24 @@ nav .nb{position:absolute;top:0;left:50%;margin-left:6px;background:var(--up);co
 .cpl input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #333}
 /* 📌 소목표 */
 .subs{flex-basis:100%;margin:-2px 0 2px 32px}
+.subrow{flex-wrap:wrap} .subrow .st{flex:0 1 auto} .subrow .dtag{margin:0} .subrow .stime{font-size:11.5px;color:var(--faint)}
+.subrow .sx{margin-left:auto;display:flex;gap:2px} .subrow .sx button{border:0;background:none;cursor:pointer;font-size:12px;padding:0 4px;color:var(--faint)}
+.subrow .skc,.prh .skc{font-size:11px;font-weight:700;color:var(--sub);background:var(--chip);border-radius:99px;padding:0 6px}
+.subkids{margin-left:22px;border-left:2px solid color-mix(in srgb,var(--line) 80%,transparent);padding-left:8px}
+.t3box,.pbox{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 8px;background:var(--card)}
+.t3box{border-color:color-mix(in srgb,#f59e0b 45%,var(--line));background:color-mix(in srgb,#f59e0b 7%,var(--card))}
+.pbox{border-color:color-mix(in srgb,#0ea5e9 40%,var(--line));background:color-mix(in srgb,#0ea5e9 5%,var(--card))}
+.t3box .ph,.pbox .ph{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;margin-bottom:4px} .ph .sp,.prh .sp,.pdrow .sp{flex:1}
+.t3slot{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);min-height:34px} .t3slot:first-of-type{border-top:0}
+.t3slot.over{outline:2px dashed #f59e0b;border-radius:8px}
+.t3n{width:22px;height:22px;border-radius:50%;background:#f59e0b;color:#fff;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.t3t{flex:1;min-width:0;cursor:pointer;font-size:14px} .t3slot .x{border:0;background:none;color:var(--faint);cursor:pointer}
+.t3add{flex:1;text-align:left;border:1px dashed var(--line);background:none;border-radius:8px;padding:5px 8px;color:var(--faint);font-size:12.5px;cursor:pointer}
+.t3b{font-size:10.5px;font-weight:900;color:#b45309;background:#fef3c7;border-radius:5px;padding:0 4px;margin-left:4px}
+.t3opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;cursor:pointer}
+.proj{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding:4px 0} .proj:first-of-type{border-top:0}
+.prh{display:flex;align-items:center;gap:6px} .prh .pn{font-size:14px;cursor:pointer} .prh .tbtn{padding:1px 8px}
+.psubs{margin:2px 0 4px 22px} .pdone summary{font-size:12px;color:var(--faint);cursor:pointer;margin-top:4px} .pdrow{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0}
 .subsw{font-weight:700} .subsw.on{background:color-mix(in srgb,var(--k) 18%,var(--chip));color:color-mix(in srgb,var(--k) 80%,var(--ink))}
 .subtog{border:0;background:none;padding:2px 0;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .subbar{display:inline-block;width:64px;height:6px;border-radius:99px;background:var(--chip);overflow:hidden;vertical-align:middle} .subbar i{display:block;height:100%;background:var(--bk,var(--accent))}
@@ -557,7 +575,10 @@ document.addEventListener('pointerdown', e => {
 });
 document.addEventListener('pointermove', e => {
   if (CK){ e.preventDefault(); CK.ghost.style.top=(e.clientY-CK.dy)+'px';
-    const el=document.elementFromPoint(e.clientX, e.clientY), bk=el && el.closest('.bucket[data-bucket]'), list=bk && bk.querySelector('.blist');
+    const el=document.elementFromPoint(e.clientX, e.clientY), slot=el && el.closest('.t3slot');
+    document.querySelectorAll('.t3slot.over').forEach(x=>{ if (x!==slot) x.classList.remove('over'); });
+    if (slot){ slot.classList.add('over'); CK.slot=+slot.dataset.t3; edgeScroll(e, el); return; } CK.slot=null;
+    const bk=el && el.closest('.bucket[data-bucket]'), list=bk && bk.querySelector('.blist');
     if (list){ const rows=[...list.querySelectorAll('.ck:not(.ckph)')], before=rows.find(r=>{ const b=r.getBoundingClientRect(); return e.clientY < b.top + b.height/2; });
       const emp=list.querySelector('.empty-b'); if (emp) emp.remove(); if (CK.row.nextSibling!==before || CK.row.parentNode!==list) list.insertBefore(CK.row, before||null); }
     edgeScroll(e, el); return; }
@@ -574,6 +595,8 @@ document.addEventListener('pointermove', e => {
   if (CKR){ e.preventDefault(); const h=Math.max(50, CKR.h + e.clientY - CKR.y); CKR.body.style.maxHeight=h+'px'; }
 }, {passive:false});
 document.addEventListener('pointerup', () => {
+  if (CK && CK.slot!=null){ const {row, ghost, slot}=CK; CK=null; ghost.remove(); row.classList.remove('ckph');
+    const L=layout(), t=(L.top3||[]).concat([null,null,null]).slice(0,3), k=row.dataset.ck; for (let i=0;i<3;i++) if (t[i]===k) t[i]=null; t[slot]=k; L.top3=t; projSave(L); toast(`⭐ 최우선 ${slot+1}번에 넣었어요`); return; }
   if (CK){ const {row, ghost}=CK; CK=null; ghost.remove(); row.classList.remove('ckph');
     const L=layout(); L.items={};
     document.querySelectorAll('.checklist .bucket[data-bucket]').forEach(b => { L.items[b.dataset.bucket]=[...b.querySelectorAll('.blist .ck')].map(r=>r.dataset.ck); });
@@ -925,23 +948,83 @@ function renderTagPick(){
 // 📌 소목표: 체크리스트 설정 subs[{'s:<id>'|'t:<id>'}] = [{id,text,done}] (폰·PC 공통)
 const subsOf = k => ((layout().subs||{})[k]) || [];
 function setSubs(k, list){ const L=layout(); L.subs=L.subs||{}; if (list.length) L.subs[k]=list; else delete L.subs[k]; keepLayout(L); saveLayout(L); }
+// 소목표 트리: {id,text,done,date?,time?,kids?:[{id,text,done,date?,time?}]} — 소목표 아래 소소목표 1단계
+const subWalk=(list,fn)=>list.forEach(x=>{ fn(x); if (x.kids) subWalk(x.kids,fn); });
+function subFind(list,id){ let r=null; subWalk(list,x=>{ if (x.id===id) r=x; }); return r; }
+function subRemove(list,id){ const i=list.findIndex(x=>x.id===id); if (i>=0){ list.splice(i,1); return true; } return list.some(x=>x.kids && subRemove(x.kids,id)); }
+function subMut(k, fn){ const list=JSON.parse(JSON.stringify(subsOf(k))); fn(list); setSubs(k, list); }
+const subId = () => 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function subRows(k, list, lvl){
+  return list.map(x=>`<div class="subrow ${x.done?'done':''} lv${lvl}"><input type="checkbox" class="subchk" data-sub="${esc(k)}|${esc(x.id)}" ${x.done?'checked':''}><span class="st">${linkify(x.text)}</span>
+    ${x.date?`${dTag(x.date)}<span class="stime">${md(x.date)}${x.time?' '+esc(x.time):''}</span>`:''}${x.kids&&x.kids.length?`<span class="skc">${x.kids.filter(y=>y.done).length}/${x.kids.length}</span>`:''}
+    <span class="sx"><button data-subtime="${esc(k)}|${esc(x.id)}" title="날짜·시간">⏰</button>${lvl===0?`<button data-subkid="${esc(k)}|${esc(x.id)}" title="소소목표 추가">↳</button>`:''}<button class="x" data-subdel="${esc(k)}|${esc(x.id)}" title="빼기">✕</button></span></div>
+    ${x.kids&&x.kids.length?`<div class="subkids">${subRows(k,x.kids,lvl+1)}</div>`:''}`).join('');
+}
 function subsBlock(k){
   const list=subsOf(k); if (!list.length || layout().subsOff) return '';
   const done=list.filter(x=>x.done).length, open=(S.subOpen||{})[k];
   return `<div class="subs"><button class="subtog" data-subtog="${esc(k)}">${open?'▾':'▸'} 소목표 ${done}/${list.length}<span class="subbar"><i style="width:${Math.round(done/list.length*100)}%"></i></span></button>
-    ${open?`${list.map(x=>`<label class="subrow ${x.done?'done':''}"><input type="checkbox" class="subchk" data-sub="${esc(k)}|${esc(x.id)}" ${x.done?'checked':''}><span>${linkify(x.text)}</span><button class="x" data-subdel="${esc(k)}|${esc(x.id)}" title="빼기">✕</button></label>`).join('')}
-      <input class="subnew" data-subnew="${esc(k)}" placeholder="＋ 소목표 추가 (Enter)" maxlength="80">`:''}</div>`;
+    ${open?`${subRows(k,list,0)}<input class="subnew" data-subnew="${esc(k)}" placeholder="＋ 소목표 추가 (Enter)" maxlength="80">`:''}</div>`;
 }
 function subSheetPart(k){
   if (!k) return `<div class="faint" style="margin-top:10px">📌 소목표는 저장한 뒤 다시 열면 추가할 수 있어요</div>`;
-  const list=subsOf(k);
-  return `<div class="faint" style="margin-top:10px">📌 소목표 (예: 발표 준비 → 쇼츠 만들기·활동 정리…)</div><div class="sublist-edit" id="subpart">${list.map(x=>`<label class="subrow ${x.done?'done':''}"><input type="checkbox" class="subchk" data-sub="${esc(k)}|${esc(x.id)}" ${x.done?'checked':''}><span>${esc(x.text)}</span><button class="x" data-subdel="${esc(k)}|${esc(x.id)}" title="빼기">✕</button></label>`).join('')}</div>
+  return `<div class="faint" style="margin-top:10px">📌 소목표 · ⏰ 날짜·시간 · ↳ 소소목표</div><div class="sublist-edit" id="subpart">${subRows(k,subsOf(k),0)}</div>
     <div class="form-row" style="margin-top:4px"><input class="subnew" data-subnew="${esc(k)}" placeholder="소목표 이름 (Enter로 추가)" maxlength="80"><button class="btn ghost" data-subadd="${esc(k)}" style="flex:none">추가</button></div>`;
 }
+function subTimeSheet(k, id){
+  const x=subFind(subsOf(k), id); if (!x) return; S.stk={k,id};
+  openSheet(`<h3>⏰ 「${esc(x.text)}」 날짜·시간</h3><div class="form-row"><input id="st-date" type="date" value="${esc(x.date||'')}">${timePick('st-time', x.time||'')}</div>
+    <div class="cats" style="margin-top:6px">${[['오늘',0],['내일',1],['모레',2],['+1주',7]].map(([l,n])=>`<button data-stdue="${addDays(S.data.today,n)}">${l}</button>`).join('')}</div>
+    <div class="faint" style="margin-top:6px">체크리스트 안에서만 보여요 (일정 탭·구글 캘린더엔 안 들어가요)</div>
+    <div class="form-row"><button class="btn ghost" id="st-clear">시간 지우기</button><button class="btn ghost" id="m-cancel">취소</button><button class="btn" id="st-save">저장</button></div>`);
+}
+// ⭐ 최우선 3칸 (L.top3: 체크리스트 항목 's:/t:' 또는 고정 업무 'p:')
+function t3resolve(key){
+  if (!key) return null;
+  if (key.startsWith('p:')){ const p=(layout().projects||[]).find(x=>x.id===key.slice(2) && !x.done); return p ? {k:key, type:'proj', title:p.name, p} : null; }
+  const x=checkItems().find(i=>i.k===key); return x ? {k:key, type:x.type, title:x.type==='schedule'?x.o.title:x.o.text, x} : null;
+}
+const t3badge = k => { const i=((layout().top3)||[]).indexOf(k); return i>=0 ? `<span class="t3b" title="최우선 ${i+1}">⭐${i+1}</span>` : ''; };
+function top3Box(L){
+  const t=(L.top3||[]).concat([null,null,null]).slice(0,3);
+  return `<div class="t3box"><div class="ph">⭐ 최우선 오늘 3가지<span class="sp"></span><span class="faint" style="font-weight:400;font-size:11px">우선순위 칸과 상관없이</span></div>
+    ${t.map((key,i)=>{ const r=t3resolve(key);
+      return `<div class="t3slot" data-t3="${i}"><span class="t3n">${i+1}</span>${r ? (r.type==='proj'
+        ? `<span class="t3i">🗂️</span><span class="t3t" data-projopen="${esc(r.p.id)}">${esc(r.title)}</span>`
+        : `<input type="checkbox" class="chk" data-done="${r.type}:${esc(r.x.o.id)}"><span class="t3t" ${r.type==='schedule'?`data-edit-s="${esc(r.x.o.id)}"`:`data-edit-t="${esc(r.x.o.id)}"`}>${dTag(r.x.date)}${linkify(r.title)}</span>`)
+        + `<button class="x" data-t3clear="${i}" title="빼기">✕</button>`
+        : `<button class="t3add" data-t3add="${i}">＋ 비어 있음 — 눌러서 고르기${ED('check')?' · ⠿ 끌어다 놓기':''}</button>`}</div>`; }).join('')}</div>`;
+}
+function t3Pick(slot){
+  const L=layout(), ps=(L.projects||[]).filter(p=>!p.done), items=checkItems().slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+  openSheet(`<h3>⭐ 최우선 ${slot+1}번에 넣기</h3>
+    ${ps.length?`<div class="faint">🗂️ 고정 업무</div>${ps.map(p=>`<button class="t3opt" data-t3pick="${slot}|p:${esc(p.id)}">🗂️ ${esc(p.name)}</button>`).join('')}`:''}
+    <div class="faint" style="margin-top:8px">✅ 체크리스트 항목</div>${items.map(x=>`<button class="t3opt" data-t3pick="${slot}|${esc(x.k)}">${dTag(x.date)}${esc(x.type==='schedule'?x.o.title:x.o.text)}</button>`).join('') || '<div class="empty">항목이 없어요</div>'}
+    <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`);
+  $('#sheet').style.maxHeight='88vh'; $('#sheet').style.overflow='auto';
+}
+// 🗂️ 고정 업무(프로젝트): 날짜 없이 주제 하나 + 아래 소목표·소소목표 (L.projects, 소목표는 L.subs['p:<id>'])
+function projBox(L){
+  const ps=L.projects||[], act=ps.filter(p=>!p.done), done=ps.filter(p=>p.done);
+  return `<div class="pbox"><div class="ph">🗂️ 고정 업무 <span class="count">${act.length}</span><span class="sp"></span><button class="tbtn" id="proj-add">＋ 고정 업무</button></div>
+    ${act.map(p=>{ const k='p:'+p.id, list=subsOf(k), dn=list.filter(x=>x.done).length, open=(S.projOpen||{})[p.id]!==false;
+      return `<div class="proj" id="proj-${esc(p.id)}"><div class="prh"><button class="subtog" data-projtog="${esc(p.id)}">${open?'▾':'▸'}</button><b class="pn" data-projtog="${esc(p.id)}">${esc(p.name)}</b>${t3badge(k)}
+        <span class="skc">${dn}/${list.length}</span><span class="subbar"><i style="width:${list.length?Math.round(dn/list.length*100):0}%"></i></span><span class="sp"></span><button class="tbtn" data-projmenu="${esc(p.id)}">⋯</button></div>
+        ${open?`<div class="psubs">${subRows(k,list,0)}<input class="subnew" data-subnew="${esc(k)}" placeholder="＋ 소목표 추가 (Enter)" maxlength="80"></div>`:''}</div>`; }).join('')
+      || '<div class="empty-b">날짜 없이 계속 챙길 업무를 만들어 두세요 (예: 청양 인턴, 캡스톤)</div>'}
+    ${done.length?`<details class="pdone"><summary>✅ 끝난 고정 업무 ${done.length}</summary>${done.map(p=>`<div class="pdrow"><span>${esc(p.name)}</span><span class="sp"></span><button class="tbtn" data-projundo="${esc(p.id)}">되돌리기</button><button class="tbtn" data-projdel="${esc(p.id)}">삭제</button></div>`).join('')}</details>`:''}</div>`;
+}
+function projMenu(id){
+  const p=(layout().projects||[]).find(x=>x.id===id); if (!p) return;
+  const it=(icon,label,attr)=>`<button ${attr}><span style="font-size:20px">${icon}</span><span>${label}</span></button>`;
+  openSheet(`<h3>🗂️ ${esc(p.name)}</h3><div class="emenu">${it('✏️','이름 바꾸기',`data-projren="${esc(id)}"`)}${it('⭐','최우선 3칸에 넣기',`data-projtop="${esc(id)}"`)}${it('✅','완료 (끝난 고정 업무로)',`data-projdone="${esc(id)}"`)}${it('🗑','삭제',`data-projdel="${esc(id)}"`)}</div>
+    <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`);
+}
+function projSave(L){ keepLayout(L); const y=window.scrollY; render(); window.scrollTo(0,y); saveLayout(L); }
 function subRefresh(k){ const y=window.scrollY; const keepFocus=document.activeElement && document.activeElement.dataset && document.activeElement.dataset.subnew;
   if ($('#sheetBg').classList.contains('show') && $('#subpart')){ const part=$('#subpart'); const tmp=document.createElement('div'); tmp.innerHTML=subSheetPart(k); part.replaceWith(tmp.querySelector('#subpart')); }
   render(); window.scrollTo(0,y); if (keepFocus){ const i=document.querySelector(`.subnew[data-subnew="${CSS.escape(keepFocus)}"]`); if (i) i.focus(); } }
-function subAdd(k, inp){ const v=(inp.value||'').trim(); if (!v) return; const list=subsOf(k).concat([{id:'u'+Date.now().toString(36), text:v, done:false}]);
+function subAdd(k, inp){ const v=(inp.value||'').trim(); if (!v) return; const list=subsOf(k).concat([{id:subId(), text:v, done:false}]);
   inp.value=''; S.subOpen=S.subOpen||{}; S.subOpen[k]=true; setSubs(k, list); subRefresh(k); }
 function tagSheetPart(key){ S.sheetTags = ((layout().tags||{})[key]||[]).slice(); S.tnewOpen=false; S.tnewName='';
   return `<div class="faint" style="margin-top:10px">🏷️ 태그 (최대 3개 · 누르면 달기/빼기 · 이름·색·삭제는 체크리스트 ✏️ → 🏷️ 태그 관리)</div><div id="tagpick"></div>`; }
@@ -977,7 +1060,7 @@ function ckRow(x, drag){
   const meta = x.type==='schedule' ? ` <span class="meta">· ${md(o.date)}${o.time?' '+esc(o.time):''}${o.gcalId?' 📅':''}${o.recurring?' 🔁':''}</span>` : '';
   return `<div class="ck" data-ck="${esc(x.k)}">${drag==='pad'?'<span class="grip off"></span>':drag?'<span class="grip" title="끌어서 옮기기">⠿</span>':''}
     <input type="checkbox" class="chk" data-done="${x.type}:${esc(o.id)}">
-    <div class="body" title="눌러서 편집" ${x.type==='schedule'?`data-edit-s="${esc(o.id)}"`:`data-edit-t="${esc(o.id)}"`}>${dTag(x.date)}<span class="tt">${linkify(title)}</span>${meta}</div>${tagPills(x.k)}${subsBlock(x.k)}</div>`;
+    <div class="body" title="눌러서 편집" ${x.type==='schedule'?`data-edit-s="${esc(o.id)}"`:`data-edit-t="${esc(o.id)}"`}>${dTag(x.date)}<span class="tt">${linkify(title)}</span>${t3badge(x.k)}${meta}</div>${tagPills(x.k)}${subsBlock(x.k)}</div>`;
 }
 function tagPills(k){ const ids=(layout().tags||{})[k]||[], defs=tagDefs(); const ts=ids.map(id=>defs.find(t=>t.id===id)).filter(Boolean);
   return ts.length ? `<span class="ctags">${ts.map(t=>tagPill(t, `data-ctag="${t.id}" title="이 태그만 보기"`, S.ckTag===t.id)).join('')}</span>` : ''; }
@@ -1008,7 +1091,7 @@ function checklistCard(){
   const qb = id => L.buckets.find(b=>b.id===id);
   const grid = `<div class="qaxis"><span>⏰ 긴급</span><span>🕊 안 급함</span></div><div class="qgrid">${['q1','q2','q3','q4'].map(id=>bk(qb(id))).join('')}</div>`;
   const extra = L.buckets.filter(b=>b.id!=='late' && !isQ(b.id)).map((b,i)=>bk(b,i)).join('');
-  const cards = lateHtml + grid + extra;
+  const cards = top3Box(L) + projBox(L) + lateHtml + grid + extra;
   // ⚖️ 균형 막대 + 한 줄 조언 (아이젠하워: ①이 넘치면 ②를 미뤄 온 신호)
   const [a,b2,c,d4] = ['q1','q2','q3','q4'].map(qn), tot=a+b2+c+d4;
   const adv = late.length ? ['late',`⚠️ 밀린 일 ${late.length}개 — 오늘 끝내거나 날짜부터 다시 잡기`]
@@ -1733,7 +1816,7 @@ function readWlDraft(){
 document.addEventListener('click', async e => {
   if (e.target.closest('a[href]')) return;
   if (e.target.closest('[data-bfold]')){ S.briefOpen = S.briefOpen===false; try{ localStorage.setItem('brief_open', S.briefOpen?'1':'0'); }catch(_){} const y=window.scrollY; render(); window.scrollTo(0,y); return; }
-  const t=e.target.closest('button, [data-open-b], input.chk, .ck .body'); if(!t) return;
+  const t=e.target.closest('button, [data-open-b], input.chk, .ck .body, .t3t, .pn'); if(!t) return;
   const ds=t.dataset;
   if (t.closest('nav') && ds.tab){ if (S.tab===ds.tab && ds.tab==='manage') S.dom=null; S.tab=ds.tab; S.briefDate=null; window.scrollTo(0,0); render(); return; }
   if (ds.ed && !ED(ds.ed) && !['sched','todo'].includes(ds.ed)){ e.preventDefault(); editMenu(ds.ed); return; }
@@ -1793,9 +1876,32 @@ document.addEventListener('click', async e => {
   if (t.id==='ge-save'){ if (await galCall('uiGalleryEdit', [ds.post, {date:$('#ge-date').value, area:$('#ge-area').value}], '저장했어요')) galPostSheet(ds.post); return; }
   if (ds.gpdel){ if (!confirm('이 사진을 뺄까요? (드라이브 휴지통으로 가요)')) return; S.galEditOpen=true; if (await galCall('uiGalleryDeletePhoto', [ds.gpdel], '뺐어요')) galPostSheet(S.galOpen); return; }
   if (t.id==='ge-del'){ if (!confirm('이 게시물을 지울까요? 사진은 드라이브 휴지통으로 가요(30일 안에 되살릴 수 있어요).')) return; closeSheet(); await galCall('uiGalleryDelete', [ds.post], '지웠어요'); render(); return; }
+  if (ds.subtime){ const i=ds.subtime.indexOf('|'); subTimeSheet(ds.subtime.slice(0,i), ds.subtime.slice(i+1)); return; }
+  if (ds.stdue){ $('#st-date').value=ds.stdue; return; }
+  if (t.id==='st-save' || t.id==='st-clear'){ const {k,id}=S.stk||{}; const d=t.id==='st-clear'?'':$('#st-date').value, tm=t.id==='st-clear'?'':$('#st-time').value;
+    subMut(k, list=>{ const x=subFind(list,id); if (x){ if (d){ x.date=d; x.time=tm; } else { delete x.date; delete x.time; } } }); closeSheet(); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+  if (ds.subkid){ const i=ds.subkid.indexOf('|'), k=ds.subkid.slice(0,i), id=ds.subkid.slice(i+1); const v=(prompt('소소목표 (더 작은 목표)')||'').trim(); if (!v) return;
+    subMut(k, list=>{ const x=subFind(list,id); if (x) (x.kids=x.kids||[]).push({id:subId(), text:v.slice(0,80), done:false}); }); subRefresh(k); return; }
+  if (ds.t3add!==undefined){ t3Pick(+ds.t3add); return; }
+  if (ds.t3pick){ const i=ds.t3pick.indexOf('|'), slot=+ds.t3pick.slice(0,i), k=ds.t3pick.slice(i+1), L=layout(), tt=(L.top3||[]).concat([null,null,null]).slice(0,3);
+    for (let n=0;n<3;n++) if (tt[n]===k) tt[n]=null; tt[slot]=k; L.top3=tt; closeSheet(); projSave(L); return; }
+  if (ds.t3clear!==undefined){ const L=layout(), tt=(L.top3||[]).concat([null,null,null]).slice(0,3); tt[+ds.t3clear]=null; L.top3=tt; projSave(L); return; }
+  if (t.id==='proj-add'){ const v=(prompt('고정 업무(프로젝트) 이름 (예: 청양 인턴)')||'').trim(); if (!v) return; const L=layout(), id='p'+Date.now().toString(36);
+    (L.projects=L.projects||[]).push({id, name:v.slice(0,60), done:false}); S.projOpen=S.projOpen||{}; S.projOpen[id]=true; projSave(L);
+    setTimeout(()=>{ const i=document.querySelector(`.subnew[data-subnew="p:${id}"]`); if (i) i.focus(); },50); return; }
+  if (ds.projtog){ S.projOpen=S.projOpen||{}; S.projOpen[ds.projtog]=(S.projOpen[ds.projtog]===false); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+  if (ds.projopen){ S.projOpen=S.projOpen||{}; S.projOpen[ds.projopen]=true; render(); const el=document.getElementById('proj-'+ds.projopen); if (el) el.scrollIntoView({block:'center', behavior:'smooth'}); return; }
+  if (ds.projmenu){ projMenu(ds.projmenu); return; }
+  if (ds.projren){ const L=layout(), p=(L.projects||[]).find(x=>x.id===ds.projren); const v=(prompt('이름', p?p.name:'')||'').trim(); if (!v||!p) return; p.name=v.slice(0,60); closeSheet(); projSave(L); return; }
+  if (ds.projtop){ closeSheet(); const L=layout(), tt=(L.top3||[]).concat([null,null,null]).slice(0,3), k='p:'+ds.projtop; if (tt.includes(k)) return toast('이미 최우선에 있어요');
+    const i=tt.indexOf(null); if (i<0) return toast('최우선 3칸이 꽉 찼어요 · 하나 빼고 넣어 주세요'); tt[i]=k; L.top3=tt; projSave(L); return; }
+  if (ds.projdone){ const L=layout(), p=(L.projects||[]).find(x=>x.id===ds.projdone); if (!p) return; p.done=true; L.top3=(L.top3||[]).map(k=>k==='p:'+p.id?null:k); closeSheet(); projSave(L); toast('✅ 끝난 고정 업무로 옮겼어요'); return; }
+  if (ds.projundo){ const L=layout(), p=(L.projects||[]).find(x=>x.id===ds.projundo); if (p){ p.done=false; projSave(L); } return; }
+  if (ds.projdel){ const L=layout(), p=(L.projects||[]).find(x=>x.id===ds.projdel); if (!p || !confirm(`「${p.name}」를 지울까요? 소목표도 함께 지워져요.`)) return;
+    L.projects=L.projects.filter(x=>x.id!==p.id); if (L.subs) delete L.subs['p:'+p.id]; L.top3=(L.top3||[]).map(k=>k==='p:'+p.id?null:k); closeSheet(); projSave(L); return; }
   if (t.id==='subs-toggle'){ e.preventDefault(); const L=layout(); L.subsOff=!L.subsOff; keepLayout(L); const y=window.scrollY; render(); window.scrollTo(0,y); saveLayout(L); toast(L.subsOff?'📌 소목표 숨김':'📌 소목표 보이기'); return; }
   if (ds.subtog){ S.subOpen=S.subOpen||{}; S.subOpen[ds.subtog]=!S.subOpen[ds.subtog]; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
-  if (ds.subdel){ e.preventDefault(); const i=ds.subdel.indexOf('|'), k=ds.subdel.slice(0,i), sid=ds.subdel.slice(i+1); setSubs(k, subsOf(k).filter(x=>x.id!==sid)); subRefresh(k); return; }
+  if (ds.subdel){ e.preventDefault(); const i=ds.subdel.indexOf('|'), k=ds.subdel.slice(0,i), sid=ds.subdel.slice(i+1); subMut(k, list=>subRemove(list,sid)); subRefresh(k); return; }
   if (ds.subadd){ subAdd(ds.subadd, document.querySelector(`#sheet .subnew[data-subnew="${CSS.escape(ds.subadd)}"]`)); return; }
   if (ds.ctag){ e.preventDefault(); S.ckTag = S.ckTag===ds.ctag ? null : ds.ctag; S.checkOpen=true; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if (ds.tpk){ const a=S.sheetTags=S.sheetTags||[], i=a.indexOf(ds.tpk); if (i>=0) a.splice(i,1); else if (a.length>=3) return toast('태그는 3개까지 달 수 있어요'); else a.push(ds.tpk); renderTagPick(); return; }
@@ -2020,7 +2126,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', async e => {
   if (e.target.classList && e.target.classList.contains('subchk')){ const v=e.target.dataset.sub, i=v.indexOf('|'), k=v.slice(0,i), sid=v.slice(i+1);
-    setSubs(k, subsOf(k).map(x=>x.id===sid?Object.assign({},x,{done:e.target.checked}):x)); subRefresh(k); return; }
+    subMut(k, list=>{ const x=subFind(list,sid); if (x) x.done=e.target.checked; }); subRefresh(k); return; }
   if (e.target.id==='gal-files'){ const files=[...e.target.files]; e.target.value=''; addGalFiles(files); return; }
   const t=e.target, ds=t.dataset;
   if (ds.wlOn!==undefined){ wlItems()[+ds.wlOn].enabled = t.checked; wlChanged(); }
