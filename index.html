@@ -252,7 +252,7 @@ nav .nb{position:absolute;top:0;left:50%;margin-left:6px;background:var(--up);co
 .prh{display:flex;align-items:center;gap:6px} .prh .pn{font-size:14px;cursor:pointer} .prh .tbtn{padding:1px 8px}
 .psubs{margin:2px 0 4px 22px} .pdone summary{font-size:12px;color:var(--faint);cursor:pointer;margin-top:4px} .pdrow{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0}
 .prh .ctag{cursor:pointer}
-.plink{margin-top:6px;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--line) 30%,transparent)}
+.plink{margin-top:0} .pli{font-size:11px;opacity:.6;flex:none} .plrow .chk{width:16px;height:16px;padding:0;border-width:1.5px;margin:0;flex:none;border-radius:4px} .plrow{gap:7px}
 .plh{font-size:12px;font-weight:800;color:var(--sub);margin-bottom:2px}
 .plrow{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:13px;flex-wrap:wrap} .plrow .t3t{font-size:13px} .plrow .ctags{max-width:none;margin-left:0}
 .plq{font-size:11px;color:var(--faint)}
@@ -1016,10 +1016,10 @@ function projBox(L){
       const ptags=(p.tags||[]).map(id=>tagDefs().find(t=>t.id===id)).filter(Boolean), linked=projLinked(p);
       return `<div class="proj" id="proj-${esc(p.id)}"><div class="prh"><button class="subtog" data-projtog="${esc(p.id)}">${open?'▾':'▸'}</button><b class="pn" data-projtog="${esc(p.id)}">${esc(p.name)}</b>${t3badge(k)}
         ${ptags.map(t=>tagPill(t, `data-projtag="${esc(p.id)}" title="연결된 태그 · 눌러서 바꾸기"`, false)).join('')}${linked.length?`<span class="skc" title="연결된 작업">🔗${linked.length}</span>`:''}
-        <span class="skc">${dn}/${list.length}</span><span class="subbar"><i style="width:${list.length?Math.round(dn/list.length*100):0}%"></i></span><span class="sp"></span><button class="tbtn" data-projmenu="${esc(p.id)}">⋯</button></div>
-        ${open?`<div class="psubs">${subRows(k,list,0)}<input class="subnew" data-subnew="${esc(k)}" placeholder="＋ 소목표 추가 (Enter)" maxlength="80">
-          ${linked.length?`<div class="plink"><div class="plh">🔗 태그로 연결된 작업 ${linked.length}</div>${linked.map(x=>`<div class="plrow"><input type="checkbox" class="chk" data-done="${x.type}:${esc(x.o.id)}"><span class="t3t" ${x.type==='schedule'?`data-edit-s="${esc(x.o.id)}"`:`data-edit-t="${esc(x.o.id)}"`}>${dTag(x.date)}${linkify(x.type==='schedule'?x.o.title:x.o.text)}</span><span class="plq">${esc(x.where)}</span>${tagPills(x.k)}</div>`).join('')}</div>`
-            : (ptags.length?'':`<button class="t3add" data-projtag="${esc(p.id)}" style="margin-top:4px">🏷️ 작업 태그를 연결하면 그 태그가 달린 작업이 여기 자동으로 모여요</button>`)}</div>`:''}</div>`; }).join('')
+        <span class="skc">${dn}/${list.length}</span><span class="subbar"><i style="width:${list.length?Math.round(dn/list.length*100):0}%"></i></span><span class="sp"></span><button class="tbtn" data-projadd="${esc(p.id)}" title="소목표 추가">＋</button><button class="tbtn" data-projmenu="${esc(p.id)}">⋯</button></div>
+        ${open?`<div class="psubs">${subRows(k,list,0)}${S.projAdd===p.id?`<input class="subnew" data-subnew="${esc(k)}" data-projaddin="${esc(p.id)}" placeholder="소목표 이름 → Enter (Esc 닫기)" maxlength="80">`:''}
+          ${linked.length?`<div class="plink">${linked.map(x=>`<div class="plrow"><input type="checkbox" class="chk" data-done="${x.type}:${esc(x.o.id)}"><span class="t3t" ${x.type==='schedule'?`data-edit-s="${esc(x.o.id)}"`:`data-edit-t="${esc(x.o.id)}"`}>${dTag(x.date)}${linkify(x.type==='schedule'?x.o.title:x.o.text)}</span><span class="pli" title="태그로 연결된 작업 (체크리스트에서 옴)">🔗</span><span class="plq">${esc(x.where)}</span>${tagPills(x.k)}</div>`).join('')}</div>`
+            : (ptags.length||S.projAdd!==p.id?'':`<button class="t3add" data-projtag="${esc(p.id)}" style="margin-top:4px">🏷️ 작업 태그를 연결하면 그 태그가 달린 작업이 여기 자동으로 모여요</button>`)}</div>`:''}</div>`; }).join('')
       || '<div class="empty-b">날짜 없이 계속 챙길 프로젝트를 만들어 두세요 (예: 청양 인턴, 캡스톤)</div>'}
     ${done.length?`<details class="pdone"><summary>✅ 끝난 프로젝트 ${done.length}</summary>${done.map(p=>`<div class="pdrow"><span>${esc(p.name)}</span><span class="sp"></span><button class="tbtn" data-projundo="${esc(p.id)}">되돌리기</button><button class="tbtn" data-projdel="${esc(p.id)}">삭제</button></div>`).join('')}</details>`:''}</div>`;
 }
@@ -1911,10 +1911,12 @@ document.addEventListener('click', async e => {
     for (let n=0;n<3;n++) if (tt[n]===k) tt[n]=null; tt[slot]=k; L.top3=tt; closeSheet(); projSave(L); return; }
   if (ds.t3clear!==undefined){ const L=layout(), tt=(L.top3||[]).concat([null,null,null]).slice(0,3); tt[+ds.t3clear]=null; L.top3=tt; projSave(L); return; }
   if (t.id==='proj-add'){ const v=(prompt('프로젝트 이름 (예: 청양 인턴)')||'').trim(); if (!v) return; const L=layout(), id='p'+Date.now().toString(36);
-    (L.projects=L.projects||[]).push({id, name:v.slice(0,60), done:false}); S.projOpen=S.projOpen||{}; S.projOpen[id]=true; projSave(L);
+    (L.projects=L.projects||[]).push({id, name:v.slice(0,60), done:false}); S.projOpen=S.projOpen||{}; S.projOpen[id]=true; S.projAdd=id; projSave(L);
     setTimeout(()=>{ const i=document.querySelector(`.subnew[data-subnew="p:${id}"]`); if (i) i.focus(); },50); return; }
   if (ds.projtog){ S.projOpen=S.projOpen||{}; S.projOpen[ds.projtog]=(S.projOpen[ds.projtog]===false); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if (ds.projopen){ S.projOpen=S.projOpen||{}; S.projOpen[ds.projopen]=true; render(); const el=document.getElementById('proj-'+ds.projopen); if (el) el.scrollIntoView({block:'center', behavior:'smooth'}); return; }
+  if (ds.projadd){ const id=ds.projadd; S.projAdd = S.projAdd===id ? null : id; S.projOpen=S.projOpen||{}; S.projOpen[id]=true; const y=window.scrollY; render(); window.scrollTo(0,y);
+    if (S.projAdd) setTimeout(()=>{ const i=document.querySelector(`.subnew[data-subnew="p:${id}"]`); if (i) i.focus(); },30); return; }
   if (ds.projmenu){ projMenu(ds.projmenu); return; }
   if (ds.projtag){ projTagSheet(ds.projtag); return; }
   if (t.id==='projtag-save'){ const L=layout(), p=(L.projects||[]).find(x=>x.id===S.projTagId); if (!p) return; p.tags=(S.sheetTags||[]).slice(0,3); S.projOpen=S.projOpen||{}; S.projOpen[p.id]=true; closeSheet(); projSave(L); toast('🏷️ 태그 연결됨'); return; }
@@ -2236,6 +2238,8 @@ document.getElementById('chat-send').addEventListener('click', () => sendChat($(
 document.addEventListener('keydown', e => { if (e.target.id==='memo-in' && e.key==='Enter' && (e.ctrlKey||e.metaKey)) { e.preventDefault(); sendChat($('#memo-in')); } });
 WIDE.addEventListener('change', () => render());
 document.getElementById('chat-in').addEventListener('input', e => { e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'; });
+document.addEventListener('keydown', e => { if (e.key==='Escape' && e.target.dataset && e.target.dataset.projaddin){ S.projAdd=null; const y=window.scrollY; render(); window.scrollTo(0,y); } });
+document.addEventListener('focusout', e => { const d=e.target.dataset; if (d && d.projaddin && !e.target.value.trim()) setTimeout(()=>{ const ae=document.activeElement; if (S.projAdd===d.projaddin && !(ae && ae.dataset && ae.dataset.projaddin)){ S.projAdd=null; const y=window.scrollY; render(); window.scrollTo(0,y); } },200); });
 document.addEventListener('keydown', e => { if (e.key==='Enter' && !e.isComposing && e.target.dataset && e.target.dataset.subnew){ e.preventDefault(); subAdd(e.target.dataset.subnew, e.target); } });
 document.addEventListener('keydown', e => { if (e.key==='Enter' && e.target.id==='wl-q'){ e.preventDefault(); $('#wl-search').click(); }});
 $('#sheetBg').addEventListener('click', e => { if (e.target.id==='sheetBg') closeSheet(); });
