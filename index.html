@@ -246,6 +246,11 @@ nav .nb{position:absolute;top:0;left:50%;margin-left:6px;background:var(--up);co
 .t3n{width:22px;height:22px;border-radius:50%;background:#f59e0b;color:#fff;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
 .t3t{flex:1;min-width:0;cursor:pointer;font-size:14px} .t3slot .x{border:0;background:none;color:var(--faint);cursor:pointer}
 .t3add{flex:1;text-align:left;border:1px dashed var(--line);background:none;border-radius:8px;padding:5px 8px;color:var(--faint);font-size:12.5px;cursor:pointer}
+.tdrow{display:flex;align-items:center;gap:7px;padding:4px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);min-height:32px} .tdrow:first-child{border-top:0}
+.tdrow .chk{padding:0;margin:0} .tdt{flex:1;min-width:0;cursor:text;font-size:14px} .tdrow.done .tdtx{text-decoration:line-through;color:var(--faint)}
+.tdrow .x{border:0;background:none;color:var(--faint);cursor:pointer;flex:none} .tdc{font-size:10.5px;font-weight:800;color:#b45309;background:#fef3c7;border-radius:5px;padding:0 4px;margin-right:4px}
+.tdin{flex:1;min-width:0;font-size:14px;padding:4px 8px} .tdnew{margin-top:4px;font-size:13px;padding:6px 8px;border-radius:8px} .tdbox.over{outline:2px dashed #f59e0b}
+.tdbox .ph .count{font-size:12px} .tdempty{font-size:12.5px;color:var(--faint);padding:4px 0}
 .t3b{font-size:10.5px;font-weight:900;color:#b45309;background:#fef3c7;border-radius:5px;padding:0 4px;margin-left:4px}
 .t3opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;cursor:pointer}
 .proj{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding:4px 0} .proj:first-of-type{border-top:0}
@@ -580,9 +585,9 @@ document.addEventListener('pointerdown', e => {
 });
 document.addEventListener('pointermove', e => {
   if (CK){ e.preventDefault(); CK.ghost.style.top=(e.clientY-CK.dy)+'px';
-    const el=document.elementFromPoint(e.clientX, e.clientY), slot=el && el.closest('.t3slot');
-    document.querySelectorAll('.t3slot.over').forEach(x=>{ if (x!==slot) x.classList.remove('over'); });
-    if (slot){ slot.classList.add('over'); CK.slot=+slot.dataset.t3; edgeScroll(e, el); return; } CK.slot=null;
+    const el=document.elementFromPoint(e.clientX, e.clientY), slot=el && el.closest('.tdbox');
+    document.querySelectorAll('.tdbox.over').forEach(x=>{ if (x!==slot) x.classList.remove('over'); });
+    if (slot){ slot.classList.add('over'); CK.slot=1; edgeScroll(e, el); return; } CK.slot=null;
     const bk=el && el.closest('.bucket[data-bucket]'), list=bk && bk.querySelector('.blist');
     if (list){ const rows=[...list.querySelectorAll('.ck:not(.ckph)')], before=rows.find(r=>{ const b=r.getBoundingClientRect(); return e.clientY < b.top + b.height/2; });
       const emp=list.querySelector('.empty-b'); if (emp) emp.remove(); if (CK.row.nextSibling!==before || CK.row.parentNode!==list) list.insertBefore(CK.row, before||null); }
@@ -601,7 +606,7 @@ document.addEventListener('pointermove', e => {
 }, {passive:false});
 document.addEventListener('pointerup', () => {
   if (CK && CK.slot!=null){ const {row, ghost, slot}=CK; CK=null; ghost.remove(); row.classList.remove('ckph');
-    const L=layout(), t=(L.top3||[]).concat([null,null,null]).slice(0,3), k=row.dataset.ck; for (let i=0;i<3;i++) if (t[i]===k) t[i]=null; t[slot]=k; L.top3=t; projSave(L); toast(`⭐ 최우선 ${slot+1}번에 넣었어요`); return; }
+    const L=layout(); tdKeysAdd(L, row.dataset.ck); projSave(L); toast('📅 금일 체크리스트에 넣었어요'); return; }
   if (CK){ const {row, ghost}=CK; CK=null; ghost.remove(); row.classList.remove('ckph');
     const L=layout(); L.items={};
     document.querySelectorAll('.checklist .bucket[data-bucket]').forEach(b => { L.items[b.dataset.bucket]=[...b.querySelectorAll('.blist .ck')].map(r=>r.dataset.ck); });
@@ -609,6 +614,7 @@ document.addEventListener('pointerup', () => {
   if (LD){ const {el, box, ghost}=LD; LD=null; ghost.remove(); el.classList.remove('lph'); S.noClick=Date.now();
     if (box.dataset.lkind==='gphoto'){ galSaveOrder(S.galOpen, [...box.children].map(x=>x.dataset.litem).filter(Boolean)); S.galEditOpen=true; const sc=$('#sheet').scrollTop; galPostSheet(S.galOpen); $('#sheet').scrollTop=sc; return; }
     if (box.dataset.lkind==='sched' || box.dataset.lkind==='todo'){ const L=layout(); L[box.dataset.lkind+'Order']=[...box.children].map(x=>x.dataset.litem).filter(Boolean); saveLayout(L); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+    if (box.dataset.lkind==='today'){ const L=layout(); ensureDay(L); L.day.keys=[...box.children].map(x=>x.dataset.litem).filter(Boolean); projSave(L); return; }
     if (box.dataset.lkind==='cards'){ box.classList.remove('cardsdrag'); const L=layout(); L.cards=[...box.children].map(x=>x.dataset.litem).filter(Boolean); saveLayout(L); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
     saveWlOrder(box.dataset.lkind, [...box.children].filter(x=>x.dataset.litem!=null).map(x=>x.dataset.litem), el.dataset.litem); return; }
   if (CB){ const {el, ghost}=CB; CB=null; ghost.remove(); el.classList.remove('bph');
@@ -989,7 +995,46 @@ function t3resolve(key){
   if (key.startsWith('p:')){ const p=(layout().projects||[]).find(x=>x.id===key.slice(2) && !x.done); return p ? {k:key, type:'proj', title:p.name, p} : null; }
   const x=checkItems().find(i=>i.k===key); return x ? {k:key, type:x.type, title:x.type==='schedule'?x.o.title:x.o.text, x} : null;
 }
-const t3badge = k => { const i=((layout().top3)||[]).indexOf(k); return i>=0 ? `<span class="t3b" title="최우선 ${i+1}">⭐${i+1}</span>` : ''; };
+const t3badge = k => (S._tdKeys && S._tdKeys.has(k)) ? `<span class="t3b" title="금일 체크리스트에 있음">📅</span>` : '';
+// 📅 금일 체크리스트: L.day={date, keys:[내 순서], carried:[어제 못한 것], hidden:[오늘 뺀 자동 항목]}, L.doneLog={'YYYY-MM-DD':[{k,t}]} (최근 14일 · 씨앗 자동 기록에 씀)
+function itemByKey(k){ const d=S.data;
+  if (k.startsWith('s:')){ const o=(d.schedules||[]).find(x=>x.id===k.slice(2)); return o ? {k, type:'schedule', o, date:o.date, title:o.title} : null; }
+  if (k.startsWith('t:')){ const o=(d.todos||[]).find(x=>x.id===k.slice(2)); return o ? {k, type:'todo', o, date:'', title:o.text} : null; }
+  return null; }
+function dayItems(L, D, T){
+  const lim=addDays(T,3), hid=new Set(D.hidden||[]), doneT=new Set(((L.doneLog||{})[T]||[]).map(x=>x.k)), seen=new Set(), out=[];
+  const push=k=>{ if (seen.has(k)) return; const x=itemByKey(k); if (!x || (x.o.done && !doneT.has(k))) return; seen.add(k); out.push(x); };
+  (D.keys||[]).forEach(push);
+  (S.data.schedules||[]).filter(o=>o.date && o.date<=lim && !hid.has('s:'+o.id) && (!o.done || doneT.has('s:'+o.id)))
+    .sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99'))).forEach(o=>push('s:'+o.id));
+  return out; }
+// 날짜가 바뀌면: 어제 목록에서 못 끝낸 것 → 오늘 맨 위로 (↩어제)
+function ensureDay(L){ const T=S.data.today; if (L.day && L.day.date===T) return false;
+  const old=L.day, carried = old && old.date ? dayItems(L, old, old.date).filter(x=>!x.o.done).map(x=>x.k) : [];
+  L.day={date:T, keys:carried.slice(), carried, hidden:[]};
+  if (L.doneLog){ const cut=addDays(T,-14); Object.keys(L.doneLog).forEach(d=>{ if (d<cut) delete L.doneLog[d]; }); }
+  return true; }
+function logDone(L, k, title, v){ const T=S.data.today; L.doneLog=L.doneLog||{}; const a=(L.doneLog[T]||[]).filter(x=>x.k!==k); if (v) a.push({k, t:String(title||'').slice(0,80)}); if (a.length) L.doneLog[T]=a; else delete L.doneLog[T]; }
+function todayBox(L){
+  const T=S.data.today, list=dayItems(L, L.day, T), dn=list.filter(x=>x.o.done).length, car=new Set(L.day.carried||[]);
+  return `<div class="t3box tdbox"><div class="ph">📅 금일 체크리스트 <span class="faint" style="font-weight:600;font-size:12px">${md(T)}</span><span class="count">${dn}/${list.length}</span><span class="sp"></span><button class="tbtn" id="td-pick" title="체크리스트에서 골라 넣기">📋 가져오기</button></div>
+    <div data-lkind="today">${list.map(x=>`<div class="tdrow ${x.o.done?'done':''}" data-litem="${esc(x.k)}"><span class="lgrip" title="끌어서 순서 바꾸기">⠿</span><input type="checkbox" class="chk" data-done="${x.type}:${esc(x.o.id)}" ${x.o.done?'checked':''}>
+      <span class="tdt" data-tdedit="${esc(x.k)}" title="눌러서 바로 고치기">${car.has(x.k)&&!x.o.done?'<span class="tdc">↩어제</span>':''}${x.date?dTag(x.date):''}<span class="tdtx">${esc(x.title)}</span></span><button class="x" data-tdx="${esc(x.k)}" title="오늘 목록에서 빼기">✕</button></div>`).join('')
+      || '<div class="tdempty">오늘 할 일이 없어요 · 아래에 적거나 📋 가져오기</div>'}</div>
+    <input class="tdnew" id="td-new" placeholder="＋ 오늘 할 일 추가 (Enter)" maxlength="120"></div>`; }
+function tdPick(){ const inT=S._tdKeys||new Set(), items=checkItems().filter(x=>!inT.has(x.k)).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+  openSheet(`<h3>📋 금일 체크리스트에 넣기</h3>${items.map(x=>`<button class="t3opt" data-tdpick="${esc(x.k)}">${dTag(x.date)}${esc(x.type==='schedule'?x.o.title:x.o.text)}</button>`).join('') || '<div class="empty">넣을 항목이 없어요</div>'}
+    <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); $('#sheet').style.maxHeight='86vh'; $('#sheet').style.overflow='auto'; }
+function tdKeysAdd(L, k){ ensureDay(L); L.day.keys=(L.day.keys||[]).filter(x=>x!==k).concat([k]); L.day.hidden=(L.day.hidden||[]).filter(x=>x!==k); }
+async function tdAdd(inp){ const v=(inp.value||'').trim(); if (!v) return; inp.value=''; const before=new Set((S.data.todos||[]).map(t=>t.id));
+  toast('저장 중…'); try { const d=await call('uiAddTodo', v); S.data=d; } catch(e){ toast('저장 실패 · 다시 불러올게요'); try{ S.data=await call('uiLoad'); render(); }catch(_){} return; }
+  const nt=(S.data.todos||[]).find(t=>!before.has(t.id) && t.text===v), L=layout(); if (nt) tdKeysAdd(L, 't:'+nt.id);
+  projSave(L); toast('📅 오늘 할 일 추가'); const i=$('#td-new'); if (i) i.focus(); }
+function tdSaveEdit(inp){ const k=inp.dataset.tdin, x=itemByKey(k), v=(inp.value||'').trim(); delete inp.dataset.tdin;
+  if (!x || !v || v===x.title){ const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+  if (x.type==='schedule') quick(()=>{ x.o.title=v; }, 'uiSaveSchedule', {id:x.o.id, title:v, date:x.o.date, time:x.o.time||''});
+  else quick(()=>{ x.o.text=v; }, 'uiSetEntry', 'todo', x.o.id, {text:v});
+  toast('수정했어요'); }
 function top3Box(L){
   const t=(L.top3||[]).concat([null,null,null]).slice(0,3);
   return `<div class="t3box"><div class="ph">⭐ 최우선 오늘 3가지<span class="sp"></span><span class="faint" style="font-weight:400;font-size:11px">우선순위 칸과 상관없이</span></div>
@@ -1041,7 +1086,7 @@ function projTagSheet(id){
 function projMenu(id){
   const p=(layout().projects||[]).find(x=>x.id===id); if (!p) return;
   const it=(icon,label,attr)=>`<button ${attr}><span style="font-size:20px">${icon}</span><span>${label}</span></button>`;
-  openSheet(`<h3>🗂️ ${esc(p.name)}</h3><div class="emenu">${it('✏️','이름 바꾸기',`data-projren="${esc(id)}"`)}${it('🏷️','작업 태그 연결',`data-projtag="${esc(id)}"`)}${it('⭐','최우선 3칸에 넣기',`data-projtop="${esc(id)}"`)}${it('✅','완료 (끝난 프로젝트로)',`data-projdone="${esc(id)}"`)}${it('🗑','삭제',`data-projdel="${esc(id)}"`)}</div>
+  openSheet(`<h3>🗂️ ${esc(p.name)}</h3><div class="emenu">${it('✏️','이름 바꾸기',`data-projren="${esc(id)}"`)}${it('🏷️','작업 태그 연결',`data-projtag="${esc(id)}"`)}${it('✅','완료 (끝난 프로젝트로)',`data-projdone="${esc(id)}"`)}${it('🗑','삭제',`data-projdel="${esc(id)}"`)}</div>
     <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`);
 }
 function projSave(L){ keepLayout(L); const y=window.scrollY; render(); window.scrollTo(0,y); saveLayout(L); }
@@ -1091,6 +1136,8 @@ function tagPills(k){ const ids=(layout().tags||{})[k]||[], defs=tagDefs(); cons
 const bIcon = n => { const m=String(n).match(/^\s*(\p{Extended_Pictographic}️?)/u); return m ? m[1] : esc(String(n).trim().slice(0,4)); };
 function checklistCard(){
   const d=S.data, cb = checkBuckets(), {out, L, lateOn} = cb, nNormal=out.length;
+  if (ensureDay(L)){ keepLayout(L); saveLayout(L); }
+  S._tdKeys = new Set(dayItems(L, L.day, d.today).map(x=>x.k));
   // ⏰ 마감순(기본 켜짐): 칸 안에서 마감 있는 것 = 급한 순으로 위, 마감 없는 것은 그 아래 끌어 둔 순서
   const sortOn = L.sortDue !== false, dk = x => x.date + ' ' + (x.o.time || '99:99');
   if (sortOn) out.forEach(o => { o.list = o.list.filter(x=>x.date).sort((a,b)=>dk(a).localeCompare(dk(b))).concat(o.list.filter(x=>!x.date)); });
@@ -1115,7 +1162,7 @@ function checklistCard(){
   const qb = id => L.buckets.find(b=>b.id===id);
   const grid = `<div class="qaxis"><span>⏰ 긴급</span><span>🕊 안 급함</span></div><div class="qgrid">${['q1','q2','q3','q4'].map(id=>bk(qb(id))).join('')}</div>`;
   const extra = L.buckets.filter(b=>b.id!=='late' && !isQ(b.id)).map((b,i)=>bk(b,i)).join('');
-  const cards = top3Box(L) + projBox(L) + lateHtml + grid + extra;
+  const cards = todayBox(L) + projBox(L) + lateHtml + grid + extra;
   // ⚖️ 균형 막대 + 한 줄 조언 (아이젠하워: ①이 넘치면 ②를 미뤄 온 신호)
   const [a,b2,c,d4] = ['q1','q2','q3','q4'].map(qn), tot=a+b2+c+d4;
   const adv = late.length ? ['late',`⚠️ 밀린 일 ${late.length}개 — 오늘 끝내거나 날짜부터 다시 잡기`]
@@ -1840,7 +1887,7 @@ function readWlDraft(){
 document.addEventListener('click', async e => {
   if (e.target.closest('a[href]')) return;
   if (e.target.closest('[data-bfold]')){ S.briefOpen = S.briefOpen===false; try{ localStorage.setItem('brief_open', S.briefOpen?'1':'0'); }catch(_){} const y=window.scrollY; render(); window.scrollTo(0,y); return; }
-  const t=e.target.closest('button, [data-open-b], input.chk, .ck .body, .t3t, .pn'); if(!t) return;
+  const t=e.target.closest('button, [data-open-b], input.chk, .ck .body, .t3t, .pn, .tdt'); if(!t) return;
   const ds=t.dataset;
   if (t.closest('nav') && ds.tab){ if (S.tab===ds.tab && ds.tab==='manage') S.dom=null; S.tab=ds.tab; S.briefDate=null; window.scrollTo(0,0); render(); return; }
   if (ds.ed && !ED(ds.ed) && !['sched','todo'].includes(ds.ed)){ e.preventDefault(); editMenu(ds.ed); return; }
@@ -1906,6 +1953,10 @@ document.addEventListener('click', async e => {
     subMut(k, list=>{ const x=subFind(list,id); if (x){ if (d){ x.date=d; x.time=tm; } else { delete x.date; delete x.time; } } }); closeSheet(); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if (ds.subkid){ const i=ds.subkid.indexOf('|'), k=ds.subkid.slice(0,i), id=ds.subkid.slice(i+1); const v=(prompt('소소목표 (더 작은 목표)')||'').trim(); if (!v) return;
     subMut(k, list=>{ const x=subFind(list,id); if (x) (x.kids=x.kids||[]).push({id:subId(), text:v.slice(0,80), done:false}); }); subRefresh(k); return; }
+  if (ds.tdedit){ const x=itemByKey(ds.tdedit); if (!x) return; const inp=document.createElement('input'); inp.className='tdin'; inp.value=x.title; inp.maxLength=120; inp.dataset.tdin=ds.tdedit; t.replaceWith(inp); inp.focus(); return; }
+  if (ds.tdx){ const L=layout(); ensureDay(L); L.day.keys=(L.day.keys||[]).filter(k=>k!==ds.tdx); L.day.carried=(L.day.carried||[]).filter(k=>k!==ds.tdx); if (!(L.day.hidden||[]).includes(ds.tdx)) (L.day.hidden=L.day.hidden||[]).push(ds.tdx); projSave(L); return; }
+  if (t.id==='td-pick'){ tdPick(); return; }
+  if (ds.tdpick){ const L=layout(); tdKeysAdd(L, ds.tdpick); closeSheet(); projSave(L); toast('📅 넣었어요'); return; }
   if (ds.t3add!==undefined){ t3Pick(+ds.t3add); return; }
   if (ds.t3pick){ const i=ds.t3pick.indexOf('|'), slot=+ds.t3pick.slice(0,i), k=ds.t3pick.slice(i+1), L=layout(), tt=(L.top3||[]).concat([null,null,null]).slice(0,3);
     for (let n=0;n<3;n++) if (tt[n]===k) tt[n]=null; tt[slot]=k; L.top3=tt; closeSheet(); projSave(L); return; }
@@ -2123,7 +2174,10 @@ document.addEventListener('click', async e => {
       return; }
     await act('uiAddComment', ty, id, v); return; }
   if (ds.done){ const [ty,id]=ds.done.split(/:(.+)/), v=t.checked; const o=(ty==='todo'?S.data.todos:S.data.schedules||[]).find(x=>x.id===id);
-    quick(()=>{ if(o) o.done=v; }, 'uiSetDone', ty, id, v); toast(v?'✓ 완료':'완료 취소'); return; }
+    if (o) o.done=v; const L=layout(); ensureDay(L); logDone(L, (ty==='todo'?'t:':'s:')+id, o && (o.title||o.text), v); keepLayout(L);
+    { const y=window.scrollY; render(); window.scrollTo(0,y); } toast(v?'✓ 완료':'완료 취소');
+    QP++; (async()=>{ try { await saveLayout(L); const d=await call('uiSetDone', ty, id, v); QP--; if (!QP){ S.data=d; if (!typing() && !$('#sheetBg').classList.contains('show')){ const y2=window.scrollY; render(); window.scrollTo(0,y2); } } }
+      catch(e){ QP--; toast('저장 실패 · 다시 불러올게요'); try { S.data=await call('uiLoad'); render(); } catch(_){} } })(); return; }
   if (ds.del){ const [ty,id]=ds.del.split(/:(.+)/); if(confirm('삭제할까요?')) await act('uiDelete', ty, id); return; }
   if (ds.editM){ memoSheet(S.data.memos.find(m=>m.id===ds.editM)); return; }
   if (ds.delM){ if(confirm('이 메모와 댓글을 삭제할까요?')) await act('uiDeleteMemo', ds.delM); return; }
@@ -2154,7 +2208,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', async e => {
   if (e.target.classList && e.target.classList.contains('subchk')){ const v=e.target.dataset.sub, i=v.indexOf('|'), k=v.slice(0,i), sid=v.slice(i+1);
-    subMut(k, list=>{ const x=subFind(list,sid); if (x) x.done=e.target.checked; }); subRefresh(k); return; }
+    subMut(k, list=>{ const x=subFind(list,sid); if (x){ x.done=e.target.checked; x.doneAt=x.done?S.data.today:''; } }); subRefresh(k); return; }
   if (e.target.id==='gal-files'){ const files=[...e.target.files]; e.target.value=''; addGalFiles(files); return; }
   const t=e.target, ds=t.dataset;
   if (ds.wlOn!==undefined){ wlItems()[+ds.wlOn].enabled = t.checked; wlChanged(); }
@@ -2238,6 +2292,11 @@ document.getElementById('chat-send').addEventListener('click', () => sendChat($(
 document.addEventListener('keydown', e => { if (e.target.id==='memo-in' && e.key==='Enter' && (e.ctrlKey||e.metaKey)) { e.preventDefault(); sendChat($('#memo-in')); } });
 WIDE.addEventListener('change', () => render());
 document.getElementById('chat-in').addEventListener('input', e => { e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'; });
+document.addEventListener('keydown', e => { const d=e.target.dataset||{}; if (e.isComposing) return;
+  if (e.key==='Enter' && e.target.id==='td-new'){ e.preventDefault(); tdAdd(e.target); return; }
+  if (d.tdin && e.key==='Enter'){ e.preventDefault(); tdSaveEdit(e.target); return; }
+  if (d.tdin && e.key==='Escape'){ delete d.tdin; const y=window.scrollY; render(); window.scrollTo(0,y); } });
+document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.tdin) tdSaveEdit(e.target); });
 document.addEventListener('keydown', e => { if (e.key==='Escape' && e.target.dataset && e.target.dataset.projaddin){ S.projAdd=null; const y=window.scrollY; render(); window.scrollTo(0,y); } });
 document.addEventListener('focusout', e => { const d=e.target.dataset; if (d && d.projaddin && !e.target.value.trim()) setTimeout(()=>{ const ae=document.activeElement; if (S.projAdd===d.projaddin && !(ae && ae.dataset && ae.dataset.projaddin)){ S.projAdd=null; const y=window.scrollY; render(); window.scrollTo(0,y); } },200); });
 document.addEventListener('keydown', e => { if (e.key==='Enter' && !e.isComposing && e.target.dataset && e.target.dataset.subnew){ e.preventDefault(); subAdd(e.target.dataset.subnew, e.target); } });
