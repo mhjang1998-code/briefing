@@ -260,6 +260,8 @@ nav .nb{position:absolute;top:0;left:50%;margin-left:6px;background:var(--up);co
 .tdwhen{border:0;background:none;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:3px;flex:none;font-size:11.5px;color:var(--sub)} .tdwhen .dtag{margin:0}
 .tdwhen .tm{font-weight:700} .tdwhen.empty{opacity:.35} .tdrow:hover .tdwhen.empty{opacity:.7} .tdsb{border:0;background:none;cursor:pointer;color:var(--faint);font-size:13px;flex:none;padding:0 2px}
 .qopt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 10px;margin:4px 0;font-size:14px;cursor:pointer} .qopt.on{outline:2px solid var(--qc)} .qopt i{width:12px;height:12px;border-radius:50%;background:var(--qc)}
+.tdpj{font-size:10.5px;font-weight:800;color:var(--sub);background:var(--chip);border-radius:6px;padding:0 5px;margin-left:5px;cursor:pointer;white-space:nowrap} .tdai{font-size:10px;margin-left:3px;opacity:.7}
+.tdm{border:0;background:none;cursor:pointer;color:var(--faint);font-size:14px;flex:none;padding:0 2px;line-height:1}
 .t3b{font-size:10.5px;font-weight:900;color:#b45309;background:#fef3c7;border-radius:5px;padding:0 4px;margin-left:4px}
 .t3opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;cursor:pointer}
 .proj{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding:4px 0} .proj:first-of-type{border-top:0}
@@ -1024,9 +1026,23 @@ function tdRow(x, o){ const pin=(layout().pins||[]).includes(x.k), q=tdQ(x.k), q
     : `<button class="tdwhen empty" data-tdwhen="${esc(x.k)}" title="날짜·시간 넣기">📅</button>`;
   return `<div class="tdrow ${x.o.done?'done':''}" ${o.grip?`data-litem="${esc(x.k)}"`:''}>${o.grip?(pin?'<span class="tdpin-on" title="고정됨">📌</span>':'<span class="lgrip" title="끌어서 순서 바꾸기">⠿</span>'):''}<input type="checkbox" class="chk" data-done="${x.type}:${esc(x.o.id)}" ${x.o.done?'checked':''}>
     <button class="tdq" data-tdq="${esc(x.k)}" style="--qc:${bucketColor(q)}" title="${esc(qd.name||'')} · 눌러서 중요도 바꾸기"></button>${o.car&&!x.o.done?'<span class="tdc">↩어제</span>':''}${when}
-    <span class="tdt" data-tdedit="${esc(x.k)}" title="눌러서 바로 고치기"><span class="tdtx">${esc(x.title)}</span>${subs.length?` <span class="skc">${subs.filter(z=>z.done).length}/${subs.length}</span>`:''}</span>
-    ${o.today?`<button class="tdsb" data-tdsub="${esc(x.k)}" title="하위 체크리스트 추가">↳</button>`:''}<button class="tdp ${pin?'on':''}" data-tdpin="${esc(x.k)}" title="${pin?'고정 풀기':'맨 위에 고정'}">📌</button>${o.today?`<button class="x" data-tdx="${esc(x.k)}" title="오늘 목록에서 빼기">✕</button>`:`<button class="tdgo" data-tdpick="${esc(x.k)}" title="금일 체크리스트로 당겨 오기">☀️</button>`}
+    <span class="tdt" data-tdedit="${esc(x.k)}" title="눌러서 바로 고치기"><span class="tdtx">${esc(x.title)}</span>${tdProjChip(x.k)}${(layout().auto||{})[x.k]?`<span class="tdai" title="Claude가 자동으로 분류했어요">🤖</span>`:''}${subs.length?` <span class="skc">${subs.filter(z=>z.done).length}/${subs.length}</span>`:''}</span>
+    ${o.today?`<button class="tdsb" data-tdsub="${esc(x.k)}" title="하위 체크리스트 추가">↳</button>`:''}<button class="tdp ${pin?'on':''}" data-tdpin="${esc(x.k)}" title="${pin?'고정 풀기':'맨 위에 고정'}">📌</button><button class="tdm" data-tdmenu="${esc(x.k)}" title="프로젝트·중요도·날짜">⋯</button>${o.today?`<button class="x" data-tdx="${esc(x.k)}" title="오늘 목록에서 빼기">✕</button>`:`<button class="tdgo" data-tdpick="${esc(x.k)}" title="금일 체크리스트로 당겨 오기">☀️</button>`}
     ${o.today && (subs.length || S.tdSub===x.k) ? `<div class="tdsubs">${subRows(x.k, subs, 0)}${S.tdSub===x.k?`<input class="subnew" data-subnew="${esc(x.k)}" data-tdsubin="${esc(x.k)}" placeholder="하위 항목 → Enter (Esc 닫기)" maxlength="80">`:''}</div>` : ''}</div>`; }
+// 🗂️ 체크리스트 → 프로젝트: 프로젝트의 연결 태그를 그 일에 달면 프로젝트 아래로 자동으로 모인다
+function projOfKey(k){ const L=layout(), tg=(L.tags||{})[k]||[]; return (L.projects||[]).filter(p=>!p.done && (p.tags||[]).some(t=>tg.includes(t))); }
+function tdProjChip(k){ return projOfKey(k).map(p=>`<span class="tdpj" data-projopen="${esc(p.id)}" title="프로젝트로 가기">🗂️${esc(p.name.slice(0,10))}</span>`).join(''); }
+function projTagEnsure(L, p){ if ((p.tags||[]).length) return p.tags[0]; L.tagDefs=L.tagDefs||[]; let tg=L.tagDefs.find(x=>x.name===p.name.slice(0,14));
+  if (!tg){ const used=new Set(L.tagDefs.map(x=>x.color)), c=(TAG_COLORS.find(x=>!used.has(x[0]) && x[0]!=='white' && x[0]!=='gray')||TAG_COLORS[9])[0]; tg={id:'g'+Date.now().toString(36), name:p.name.slice(0,14), color:c}; L.tagDefs.push(tg); }
+  p.tags=[tg.id]; return tg.id; }
+function tdToProj(L, k, pid){ const p=(L.projects||[]).find(x=>x.id===pid); if (!p) return; const tid=projTagEnsure(L, p); L.tags=L.tags||{}; const a=(L.tags[k]||[]).filter(t=>t!==tid);
+  L.tags[k]=[tid].concat(a).slice(0,3); if (L.auto) delete L.auto[k]; }
+function tdMenu(k){ const x=itemByKey(k); if (!x) return; const ps=(layout().projects||[]).filter(p=>!p.done), mine=new Set(projOfKey(k).map(p=>p.id));
+  openSheet(`<h3>⋯ 「${esc(x.title)}」</h3><div class="faint">🗂️ 프로젝트에 넣기 (태그로 연결돼 프로젝트 아래에 모여요)</div>
+    ${ps.map(p=>`<button class="t3opt" data-tdproj="${esc(k)}|${esc(p.id)}">${mine.has(p.id)?'✓ ':''}🗂️ ${esc(p.name)}</button>`).join('')}
+    <button class="t3opt" data-tdnewproj="${esc(k)}">＋ 이 일로 새 프로젝트 만들기</button>
+    <div class="emenu" style="margin-top:8px"><button data-tdq="${esc(k)}"><span style="font-size:20px">🔴</span><span>중요도</span></button><button data-tdwhen="${esc(k)}"><span style="font-size:20px">⏰</span><span>날짜·시간</span></button>${x.type==='todo'?'':`<button data-tdsub="${esc(k)}"><span style="font-size:20px">↳</span><span>하위 항목</span></button>`}</div>
+    <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); }
 function tdQSheet(k){ const x=itemByKey(k); if (!x) return; const cur=tdQ(k);
   openSheet(`<h3>중요도 · 「${esc(x.title)}」</h3><div class="faint">아래 4분면 칸도 같이 바뀌어요</div>${QUADS.map((q,i)=>`<button class="qopt ${q.id===cur?'on':''}" style="--qc:${bucketColor(q.id,i)}" data-tdqset="${esc(k)}|${q.id}"><i></i>${esc(q.name)} <span class="faint" style="margin-left:auto">${esc(q.act)}</span></button>`).join('')}
     <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); }
@@ -1928,7 +1944,7 @@ function readWlDraft(){
 document.addEventListener('click', async e => {
   if (e.target.closest('a[href]')) return;
   if (e.target.closest('[data-bfold]')){ S.briefOpen = S.briefOpen===false; try{ localStorage.setItem('brief_open', S.briefOpen?'1':'0'); }catch(_){} const y=window.scrollY; render(); window.scrollTo(0,y); return; }
-  const t=e.target.closest('button, [data-open-b], input.chk, .ck .body, .t3t, .pn, .tdt'); if(!t) return;
+  const t=e.target.closest('button, [data-open-b], input.chk, .ck .body, .t3t, .pn, .tdpj, .tdt'); if(!t) return;
   const ds=t.dataset;
   if (t.closest('nav') && ds.tab){ if (S.tab===ds.tab && ds.tab==='manage') S.dom=null; S.tab=ds.tab; S.briefDate=null; window.scrollTo(0,0); render(); return; }
   if (ds.ed && !ED(ds.ed) && !['sched','todo'].includes(ds.ed)){ e.preventDefault(); editMenu(ds.ed); return; }
@@ -1997,14 +2013,20 @@ document.addEventListener('click', async e => {
   if (ds.tdedit){ const x=itemByKey(ds.tdedit); if (!x) return; const inp=document.createElement('input'); inp.className='tdin'; inp.value=x.title; inp.maxLength=120; inp.dataset.tdin=ds.tdedit; t.replaceWith(inp); inp.focus(); return; }
   if (ds.tdx){ const L=layout(); ensureDay(L); L.day.keys=(L.day.keys||[]).filter(k=>k!==ds.tdx); L.day.carried=(L.day.carried||[]).filter(k=>k!==ds.tdx); if (!(L.day.hidden||[]).includes(ds.tdx)) (L.day.hidden=L.day.hidden||[]).push(ds.tdx); projSave(L); return; }
   if (t.id==='td-pick'){ tdPick(); return; }
-  if (ds.tdq){ tdQSheet(ds.tdq); return; }
+  if (ds.tdmenu){ tdMenu(ds.tdmenu); return; }
+  if (ds.tdproj){ const i=ds.tdproj.indexOf('|'), k=ds.tdproj.slice(0,i), pid=ds.tdproj.slice(i+1), L=layout();
+    if (projOfKey(k).some(p=>p.id===pid)){ const p=L.projects.find(z=>z.id===pid); L.tags[k]=(L.tags[k]||[]).filter(t=>!(p.tags||[]).includes(t)); if (!L.tags[k].length) delete L.tags[k]; closeSheet(); projSave(L); toast('프로젝트에서 뺐어요'); return; }
+    tdToProj(L, k, pid); closeSheet(); projSave(L); toast('🗂️ 프로젝트에 넣었어요'); return; }
+  if (ds.tdnewproj){ const k=ds.tdnewproj, x=itemByKey(k); const v=(prompt('새 프로젝트 이름', x?x.title.slice(0,30):'')||'').trim(); if (!v) return;
+    const L=layout(), id='p'+Date.now().toString(36); (L.projects=L.projects||[]).push({id, name:v.slice(0,60), done:false}); tdToProj(L, k, id); S.projOpen=S.projOpen||{}; S.projOpen[id]=true; closeSheet(); projSave(L); toast('🗂️ 새 프로젝트를 만들고 넣었어요'); return; }
+  if (ds.tdq){ closeSheet(); tdQSheet(ds.tdq); return; }
   if (ds.tdqset){ const i=ds.tdqset.lastIndexOf('|'), k=ds.tdqset.slice(0,i), q=ds.tdqset.slice(i+1), L=layout();
-    Object.keys(L.items||{}).forEach(b=>{ L.items[b]=(L.items[b]||[]).filter(z=>z!==k); }); L.items[q]=[k].concat(L.items[q]||[]); closeSheet(); projSave(L); toast('중요도를 바꿨어요'); return; }
-  if (ds.tdwhen){ tdWhenSheet(ds.tdwhen); return; }
+    Object.keys(L.items||{}).forEach(b=>{ L.items[b]=(L.items[b]||[]).filter(z=>z!==k); }); L.items[q]=[k].concat(L.items[q]||[]); if (L.auto) delete L.auto[k]; closeSheet(); projSave(L); toast('중요도를 바꿨어요'); return; }
+  if (ds.tdwhen){ closeSheet(); tdWhenSheet(ds.tdwhen); return; }
   if (ds.twdue){ const di=$('#tw-date'); if (di) di.value=ds.twdue; return; }
   if (t.id==='tw-save'){ const x=itemByKey(S.tdWhen||''), d=$('#tw-date').value, tm=$('#tw-time').value; if (!x) return closeSheet(); if (!d) return toast('날짜를 골라 주세요');
     closeSheet(); quick(()=>{ x.o.date=d; x.o.time=tm; }, 'uiSaveSchedule', {id:x.o.id, title:x.o.title, date:d, time:tm}); toast(`⏰ ${md(d)}${tm?' '+tm:''}로 바꿨어요`); return; }
-  if (ds.tdsub){ S.tdSub = S.tdSub===ds.tdsub ? null : ds.tdsub; const y=window.scrollY; render(); window.scrollTo(0,y);
+  if (ds.tdsub){ closeSheet(); S.tdSub = S.tdSub===ds.tdsub ? null : ds.tdsub; const y=window.scrollY; render(); window.scrollTo(0,y);
     if (S.tdSub) setTimeout(()=>{ const i=document.querySelector(`[data-tdsubin="${CSS.escape(S.tdSub)}"]`); if (i) i.focus(); },30); return; }
   if (ds.tdpin){ const L=layout(), P=L.pins||[]; L.pins = P.includes(ds.tdpin) ? P.filter(k=>k!==ds.tdpin) : P.concat([ds.tdpin]); projSave(L); return; }
   if (ds.tdd!==undefined){ const di=$('#td-date'); if (di){ di.value=addDays(S.data.today, +ds.tdd); S.tdDate=di.value; } const i=$('#td-new'); if (i) i.focus(); return; }
