@@ -255,6 +255,11 @@ nav .nb{position:absolute;top:0;left:50%;margin-left:6px;background:var(--up);co
 .tdpin-on{font-size:12px;width:18px;text-align:center;flex:none} .tdaddrow{display:flex;gap:6px;align-items:center;margin-top:4px} .tdaddrow .tdnew{flex:1;min-width:0;margin:0}
 #td-date{width:auto;flex:none;padding:5px 6px;font-size:12.5px;border-radius:8px} .tdaddrow .tbtn{flex:none;padding:3px 7px;font-size:12px}
 .pdbox{border-color:var(--line);background:var(--card)} .pdbox .ph{margin-bottom:2px}
+.tdrow{flex-wrap:wrap} .tdsubs{flex-basis:100%;margin:0 0 2px 46px} .tdsubs .subrow{padding:2px 0} .tdsubs .subnew{margin-top:2px}
+.tdq{width:11px;height:11px;border-radius:50%;border:0;padding:0;background:var(--qc);flex:none;cursor:pointer;box-shadow:0 0 0 2px color-mix(in srgb,var(--qc) 25%,transparent)}
+.tdwhen{border:0;background:none;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:3px;flex:none;font-size:11.5px;color:var(--sub)} .tdwhen .dtag{margin:0}
+.tdwhen .tm{font-weight:700} .tdwhen.empty{opacity:.35} .tdrow:hover .tdwhen.empty{opacity:.7} .tdsb{border:0;background:none;cursor:pointer;color:var(--faint);font-size:13px;flex:none;padding:0 2px}
+.qopt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 10px;margin:4px 0;font-size:14px;cursor:pointer} .qopt.on{outline:2px solid var(--qc)} .qopt i{width:12px;height:12px;border-radius:50%;background:var(--qc)}
 .t3b{font-size:10.5px;font-weight:900;color:#b45309;background:#fef3c7;border-radius:5px;padding:0 4px;margin-left:4px}
 .t3opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;cursor:pointer}
 .proj{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding:4px 0} .proj:first-of-type{border-top:0}
@@ -1013,10 +1018,24 @@ function dayItems(L, D, T){
     .sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99'))).forEach(o=>push('s:'+o.id));
   return pinFirst(L, out); }
 const pinFirst = (L, list) => { const P=new Set(L.pins||[]); return list.filter(x=>P.has(x.k)).concat(list.filter(x=>!P.has(x.k))); };
-function tdRow(x, o){ const pin=(layout().pins||[]).includes(x.k);
+function tdQ(k){ const q=(S._qOf||{})[k]; if (q && q!=='late') return q; const L=layout(); const f=Object.keys(L.items||{}).find(b=>isQ(b) && (L.items[b]||[]).includes(k)); return f || 'q1'; }
+function tdRow(x, o){ const pin=(layout().pins||[]).includes(x.k), q=tdQ(x.k), qd=QUADS.find(z=>z.id===q)||{}, subs=o.today?subsOf(x.k):[];
+  const when = x.type==='schedule' ? `<button class="tdwhen" data-tdwhen="${esc(x.k)}" title="날짜·시간 바꾸기">${dTag(x.date)}<span class="tm">${x.o.time?esc(x.o.time):'⏰'}</span></button>`
+    : `<button class="tdwhen empty" data-tdwhen="${esc(x.k)}" title="날짜·시간 넣기">📅</button>`;
   return `<div class="tdrow ${x.o.done?'done':''}" ${o.grip?`data-litem="${esc(x.k)}"`:''}>${o.grip?(pin?'<span class="tdpin-on" title="고정됨">📌</span>':'<span class="lgrip" title="끌어서 순서 바꾸기">⠿</span>'):''}<input type="checkbox" class="chk" data-done="${x.type}:${esc(x.o.id)}" ${x.o.done?'checked':''}>
-    <span class="tdt" data-tdedit="${esc(x.k)}" title="눌러서 바로 고치기">${o.car&&!x.o.done?'<span class="tdc">↩어제</span>':''}${x.date?dTag(x.date):''}<span class="tdtx">${esc(x.title)}</span></span>
-    <button class="tdp ${pin?'on':''}" data-tdpin="${esc(x.k)}" title="${pin?'고정 풀기':'맨 위에 고정'}">📌</button>${o.today?`<button class="x" data-tdx="${esc(x.k)}" title="오늘 목록에서 빼기">✕</button>`:`<button class="tdgo" data-tdpick="${esc(x.k)}" title="금일 체크리스트로 당겨 오기">☀️</button>`}</div>`; }
+    <button class="tdq" data-tdq="${esc(x.k)}" style="--qc:${bucketColor(q)}" title="${esc(qd.name||'')} · 눌러서 중요도 바꾸기"></button>${o.car&&!x.o.done?'<span class="tdc">↩어제</span>':''}${when}
+    <span class="tdt" data-tdedit="${esc(x.k)}" title="눌러서 바로 고치기"><span class="tdtx">${esc(x.title)}</span>${subs.length?` <span class="skc">${subs.filter(z=>z.done).length}/${subs.length}</span>`:''}</span>
+    ${o.today?`<button class="tdsb" data-tdsub="${esc(x.k)}" title="하위 체크리스트 추가">↳</button>`:''}<button class="tdp ${pin?'on':''}" data-tdpin="${esc(x.k)}" title="${pin?'고정 풀기':'맨 위에 고정'}">📌</button>${o.today?`<button class="x" data-tdx="${esc(x.k)}" title="오늘 목록에서 빼기">✕</button>`:`<button class="tdgo" data-tdpick="${esc(x.k)}" title="금일 체크리스트로 당겨 오기">☀️</button>`}
+    ${o.today && (subs.length || S.tdSub===x.k) ? `<div class="tdsubs">${subRows(x.k, subs, 0)}${S.tdSub===x.k?`<input class="subnew" data-subnew="${esc(x.k)}" data-tdsubin="${esc(x.k)}" placeholder="하위 항목 → Enter (Esc 닫기)" maxlength="80">`:''}</div>` : ''}</div>`; }
+function tdQSheet(k){ const x=itemByKey(k); if (!x) return; const cur=tdQ(k);
+  openSheet(`<h3>중요도 · 「${esc(x.title)}」</h3><div class="faint">아래 4분면 칸도 같이 바뀌어요</div>${QUADS.map((q,i)=>`<button class="qopt ${q.id===cur?'on':''}" style="--qc:${bucketColor(q.id,i)}" data-tdqset="${esc(k)}|${q.id}"><i></i>${esc(q.name)} <span class="faint" style="margin-left:auto">${esc(q.act)}</span></button>`).join('')}
+    <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); }
+function tdWhenSheet(k){ const x=itemByKey(k); if (!x) return;
+  if (x.type==='todo'){ todoSheet(x.o); return; }
+  S.tdWhen=k; openSheet(`<h3>⏰ 「${esc(x.title)}」 날짜·시간</h3><div class="form-row"><input id="tw-date" type="date" value="${esc(x.date)}">${timePick('tw-time', x.o.time||'')}</div>
+    <div class="cats" style="margin-top:6px">${[['오늘',0],['내일',1],['모레',2],['+1주',7]].map(([l,n])=>`<button data-twdue="${addDays(S.data.today,n)}">${l}</button>`).join('')}</div>
+    <div class="faint" style="margin-top:6px">구글 캘린더 일정도 같이 바뀌어요. 날짜가 바뀌면 내일·이번 주 목록으로 자동으로 옮겨져요</div>
+    <div class="form-row"><button class="btn ghost" id="m-cancel">취소</button><button class="btn" id="tw-save">저장</button></div>`); }
 // 📆 기간 목록: 내일 · 이번 주 · 다음 주 · 2주 뒤 · 다음 달까지 (날짜 따라 자동으로 옮겨짐, 비면 ✏️ 편집 때만 보임)
 function periodBoxes(L){
   const T=S.data.today, ed=ED('check'), inT=S._tdKeys||new Set(), t=parseDate(T), dow=(t.getDay()+6)%7;
@@ -1024,7 +1043,9 @@ function periodBoxes(L){
   const P=[['🌅 내일 할 일',T,addDays(T,1)], ['📆 이번 주',addDays(T,1),sun], ['📆 다음 주',sun,nsun], ['📆 2주 뒤',nsun,w2], ['🗓️ 다음 달까지',w2,nmEnd]];
   const items=(S.data.schedules||[]).filter(o=>!o.done && o.date && o.date>T && !inT.has('s:'+o.id)).map(o=>itemByKey('s:'+o.id))
     .sort((a,b)=>(a.date+(a.o.time||'99')).localeCompare(b.date+(b.o.time||'99')));
-  return P.map(([name,lo,hi])=>{ if (hi<=lo) return ''; const list=pinFirst(L, items.filter(x=>x.date>lo && x.date<=hi)); if (!list.length && !ed) return '';
+  const used=new Set();
+  return P.map(([name,lo,hi])=>{ if (hi<=lo) return ''; const mine=items.filter(x=>!used.has(x.k) && x.date>lo && x.date<=hi); mine.forEach(x=>used.add(x.k));
+    if (name!=='🌅 내일 할 일' && lo<addDays(T,1)) lo=addDays(T,1); const list=pinFirst(L, mine); if (!list.length && !ed) return '';
     const rng = addDays(lo,1)===hi ? md(hi) : `${md(addDays(lo,1))} ~ ${md(hi)}`;
     return `<div class="t3box pdbox"><div class="ph">${name} <span class="faint" style="font-weight:600;font-size:12px">${rng}</span><span class="count">${list.length}</span></div>
       ${list.map(x=>tdRow(x,{})).join('') || '<div class="tdempty">비어 있어요</div>'}</div>`; }).join(''); }
@@ -1157,6 +1178,7 @@ function checklistCard(){
   const d=S.data, cb = checkBuckets(), {out, L, lateOn} = cb, nNormal=out.length;
   if (ensureDay(L)){ keepLayout(L); saveLayout(L); }
   S._tdKeys = new Set(dayItems(L, L.day, d.today).map(x=>x.k));
+  S._qOf = {}; cb.out.forEach(o=>o.list.forEach(x=>{ S._qOf[x.k]=o.b.id; })); cb.late.forEach(x=>{ S._qOf[x.k]='late'; });
   // ⏰ 마감순(기본 켜짐): 칸 안에서 마감 있는 것 = 급한 순으로 위, 마감 없는 것은 그 아래 끌어 둔 순서
   const sortOn = L.sortDue !== false, dk = x => x.date + ' ' + (x.o.time || '99:99');
   if (sortOn) out.forEach(o => { o.list = o.list.filter(x=>x.date).sort((a,b)=>dk(a).localeCompare(dk(b))).concat(o.list.filter(x=>!x.date)); });
@@ -1975,6 +1997,15 @@ document.addEventListener('click', async e => {
   if (ds.tdedit){ const x=itemByKey(ds.tdedit); if (!x) return; const inp=document.createElement('input'); inp.className='tdin'; inp.value=x.title; inp.maxLength=120; inp.dataset.tdin=ds.tdedit; t.replaceWith(inp); inp.focus(); return; }
   if (ds.tdx){ const L=layout(); ensureDay(L); L.day.keys=(L.day.keys||[]).filter(k=>k!==ds.tdx); L.day.carried=(L.day.carried||[]).filter(k=>k!==ds.tdx); if (!(L.day.hidden||[]).includes(ds.tdx)) (L.day.hidden=L.day.hidden||[]).push(ds.tdx); projSave(L); return; }
   if (t.id==='td-pick'){ tdPick(); return; }
+  if (ds.tdq){ tdQSheet(ds.tdq); return; }
+  if (ds.tdqset){ const i=ds.tdqset.lastIndexOf('|'), k=ds.tdqset.slice(0,i), q=ds.tdqset.slice(i+1), L=layout();
+    Object.keys(L.items||{}).forEach(b=>{ L.items[b]=(L.items[b]||[]).filter(z=>z!==k); }); L.items[q]=[k].concat(L.items[q]||[]); closeSheet(); projSave(L); toast('중요도를 바꿨어요'); return; }
+  if (ds.tdwhen){ tdWhenSheet(ds.tdwhen); return; }
+  if (ds.twdue){ const di=$('#tw-date'); if (di) di.value=ds.twdue; return; }
+  if (t.id==='tw-save'){ const x=itemByKey(S.tdWhen||''), d=$('#tw-date').value, tm=$('#tw-time').value; if (!x) return closeSheet(); if (!d) return toast('날짜를 골라 주세요');
+    closeSheet(); quick(()=>{ x.o.date=d; x.o.time=tm; }, 'uiSaveSchedule', {id:x.o.id, title:x.o.title, date:d, time:tm}); toast(`⏰ ${md(d)}${tm?' '+tm:''}로 바꿨어요`); return; }
+  if (ds.tdsub){ S.tdSub = S.tdSub===ds.tdsub ? null : ds.tdsub; const y=window.scrollY; render(); window.scrollTo(0,y);
+    if (S.tdSub) setTimeout(()=>{ const i=document.querySelector(`[data-tdsubin="${CSS.escape(S.tdSub)}"]`); if (i) i.focus(); },30); return; }
   if (ds.tdpin){ const L=layout(), P=L.pins||[]; L.pins = P.includes(ds.tdpin) ? P.filter(k=>k!==ds.tdpin) : P.concat([ds.tdpin]); projSave(L); return; }
   if (ds.tdd!==undefined){ const di=$('#td-date'); if (di){ di.value=addDays(S.data.today, +ds.tdd); S.tdDate=di.value; } const i=$('#td-new'); if (i) i.focus(); return; }
   if (ds.tdpick){ const L=layout(); tdKeysAdd(L, ds.tdpick); closeSheet(); projSave(L); toast('📅 넣었어요'); return; }
@@ -2318,7 +2349,11 @@ document.addEventListener('keydown', e => { const d=e.target.dataset||{}; if (e.
   if (e.key==='Enter' && e.target.id==='td-new'){ e.preventDefault(); tdAdd(e.target); return; }
   if (d.tdin && e.key==='Enter'){ e.preventDefault(); tdSaveEdit(e.target); return; }
   if (d.tdin && e.key==='Escape'){ delete d.tdin; const y=window.scrollY; render(); window.scrollTo(0,y); } });
-document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.tdin) tdSaveEdit(e.target); });
+document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.tdin) tdSaveEdit(e.target);
+  const d=e.target.dataset; if (d && d.tdsubin && !e.target.value.trim()) setTimeout(()=>{ const ae=document.activeElement; if (S.tdSub===d.tdsubin && !(ae && ae.dataset && ae.dataset.tdsubin)){ S.tdSub=null; const y=window.scrollY; render(); window.scrollTo(0,y); } },200); });
+document.addEventListener('keydown', e => { if (e.key==='Escape' && e.target.dataset && e.target.dataset.tdsubin){ S.tdSub=null; const y=window.scrollY; render(); window.scrollTo(0,y); } });
+// 날짜 칸 아무 데나 눌러도 달력이 뜨게
+document.addEventListener('click', e => { const i=e.target; if (i && i.matches && i.matches('input[type=date]') && i.showPicker) { try { i.showPicker(); } catch(_){} } });
 document.addEventListener('keydown', e => { if (e.key==='Escape' && e.target.dataset && e.target.dataset.projaddin){ S.projAdd=null; const y=window.scrollY; render(); window.scrollTo(0,y); } });
 document.addEventListener('focusout', e => { const d=e.target.dataset; if (d && d.projaddin && !e.target.value.trim()) setTimeout(()=>{ const ae=document.activeElement; if (S.projAdd===d.projaddin && !(ae && ae.dataset && ae.dataset.projaddin)){ S.projAdd=null; const y=window.scrollY; render(); window.scrollTo(0,y); } },200); });
 document.addEventListener('keydown', e => { if (e.key==='Enter' && !e.isComposing && e.target.dataset && e.target.dataset.subnew){ e.preventDefault(); subAdd(e.target.dataset.subnew, e.target); } });
