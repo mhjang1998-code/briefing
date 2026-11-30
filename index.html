@@ -233,7 +233,7 @@ nav .nb{position:absolute;top:0;left:50%;margin-left:6px;background:var(--up);co
 .cpl input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #333}
 /* 📌 소목표 */
 .subs{flex-basis:100%;margin:-2px 0 2px 32px}
-.subrow{flex-wrap:wrap} .subrow .st{flex:0 1 auto} .subrow .dtag{margin:0} .subrow .stime{font-size:11.5px;color:var(--faint)}
+.subrow{flex-wrap:wrap} .subrow .st{flex:0 1 auto;cursor:text} .subrow input.tdin{width:auto;height:auto;flex:1 1 140px;min-width:120px;padding:3px 8px;font-size:13px} .ck .tt{cursor:text} .subrow .dtag{margin:0} .subrow .stime{font-size:11.5px;color:var(--faint)}
 .subrow .sx{margin-left:auto;display:flex;gap:2px} .subrow .sx button{border:0;background:none;cursor:pointer;font-size:12px;padding:0 4px;color:var(--faint)}
 .subrow .skc,.prh .skc{font-size:11px;font-weight:700;color:var(--sub);background:var(--chip);border-radius:99px;padding:0 6px}
 .subkids{margin-left:22px;border-left:2px solid color-mix(in srgb,var(--line) 80%,transparent);padding-left:8px}
@@ -977,7 +977,7 @@ function subRemove(list,id){ const i=list.findIndex(x=>x.id===id); if (i>=0){ li
 function subMut(k, fn){ const list=JSON.parse(JSON.stringify(subsOf(k))); fn(list); setSubs(k, list); }
 const subId = () => 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function subRows(k, list, lvl){
-  return list.map(x=>`<div class="subrow ${x.done?'done':''} lv${lvl}"><input type="checkbox" class="subchk" data-sub="${esc(k)}|${esc(x.id)}" ${x.done?'checked':''}><span class="st">${linkify(x.text)}</span>
+  return list.map(x=>`<div class="subrow ${x.done?'done':''} lv${lvl}"><input type="checkbox" class="subchk" data-sub="${esc(k)}|${esc(x.id)}" ${x.done?'checked':''}><span class="st" data-stedit="${esc(k)}|${esc(x.id)}" title="눌러서 바로 고치기">${linkify(x.text)}</span>
     ${x.date?`${dTag(x.date)}<span class="stime">${md(x.date)}${x.time?' '+esc(x.time):''}</span>`:''}${x.kids&&x.kids.length?`<span class="skc">${x.kids.filter(y=>y.done).length}/${x.kids.length}</span>`:''}
     <span class="sx"><button data-subtime="${esc(k)}|${esc(x.id)}" title="날짜·시간">⏰</button>${lvl===0?`<button data-subkid="${esc(k)}|${esc(x.id)}" title="소소목표 추가">↳</button>`:''}<button class="x" data-subdel="${esc(k)}|${esc(x.id)}" title="빼기">✕</button></span></div>
     ${x.kids&&x.kids.length?`<div class="subkids">${subRows(k,x.kids,lvl+1)}</div>`:''}`).join('');
@@ -1086,6 +1086,9 @@ async function tdAdd(inp){ const v=(inp.value||'').trim(); if (!v) return; const
   inp.value=''; S.tdDate=date; toast('저장 중…');
   try { S.data=await call('uiSaveSchedule', {title:v, date, time:''}); } catch(e){ toast('저장 실패 · 다시 불러올게요'); try{ S.data=await call('uiLoad'); render(); }catch(_){} return; }
   { const y=window.scrollY; render(); window.scrollTo(0,y); } toast(date===T ? '📅 오늘 할 일 추가' : `📅 ${md(date)}에 추가 · 날짜가 되면 자동으로 옮겨져요`); const i=$('#td-new'); if (i) i.focus(); }
+function stSaveEdit(inp){ const v=inp.dataset.stin, i=v.indexOf('|'), k=v.slice(0,i), id=v.slice(i+1), txt=(inp.value||'').trim(); delete inp.dataset.stin;
+  const x=subFind(subsOf(k), id); if (x && txt && txt!==x.text){ subMut(k, list=>{ const y=subFind(list,id); if (y) y.text=txt; }); toast('수정했어요'); }
+  const y=window.scrollY; render(); window.scrollTo(0,y); }
 function tdSaveEdit(inp){ const k=inp.dataset.tdin, x=itemByKey(k), v=(inp.value||'').trim(); delete inp.dataset.tdin;
   if (!x || !v || v===x.title){ const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if (x.type==='schedule') quick(()=>{ x.o.title=v; }, 'uiSaveSchedule', {id:x.o.id, title:v, date:x.o.date, time:x.o.time||''});
@@ -1185,7 +1188,7 @@ function ckRow(x, drag){
   const meta = x.type==='schedule' ? ` <span class="meta">· ${md(o.date)}${o.time?' '+esc(o.time):''}${o.gcalId?' 📅':''}${o.recurring?' 🔁':''}</span>` : '';
   return `<div class="ck" data-ck="${esc(x.k)}">${drag==='pad'?'<span class="grip off"></span>':drag?'<span class="grip" title="끌어서 옮기기">⠿</span>':''}
     <input type="checkbox" class="chk" data-done="${x.type}:${esc(o.id)}">
-    <div class="body" title="눌러서 편집" ${x.type==='schedule'?`data-edit-s="${esc(o.id)}"`:`data-edit-t="${esc(o.id)}"`}>${dTag(x.date)}<span class="tt">${linkify(title)}</span>${t3badge(x.k)}${meta}</div>${tagPills(x.k)}${subsBlock(x.k)}</div>`;
+    <div class="body" title="눌러서 편집" ${x.type==='schedule'?`data-edit-s="${esc(o.id)}"`:`data-edit-t="${esc(o.id)}"`}>${dTag(x.date)}<span class="tt" data-tdedit="${esc(x.k)}" title="눌러서 바로 고치기">${linkify(title)}</span>${t3badge(x.k)}${meta}</div>${tagPills(x.k)}${subsBlock(x.k)}</div>`;
 }
 function tagPills(k){ const ids=(layout().tags||{})[k]||[], defs=tagDefs(); const ts=ids.map(id=>defs.find(t=>t.id===id)).filter(Boolean);
   return ts.length ? `<span class="ctags">${ts.map(t=>tagPill(t, `data-ctag="${t.id}" title="이 태그만 보기"`, S.ckTag===t.id)).join('')}</span>` : ''; }
@@ -1944,7 +1947,7 @@ function readWlDraft(){
 document.addEventListener('click', async e => {
   if (e.target.closest('a[href]')) return;
   if (e.target.closest('[data-bfold]')){ S.briefOpen = S.briefOpen===false; try{ localStorage.setItem('brief_open', S.briefOpen?'1':'0'); }catch(_){} const y=window.scrollY; render(); window.scrollTo(0,y); return; }
-  const t=e.target.closest('button, [data-open-b], input.chk, .ck .body, .t3t, .pn, .tdpj, .tdt'); if(!t) return;
+  const t=e.target.closest('button, [data-open-b], input.chk, .ck .tt, .ck .body, .t3t, .pn, .tdpj, .tdt, .st[data-stedit]'); if(!t) return;
   const ds=t.dataset;
   if (t.closest('nav') && ds.tab){ if (S.tab===ds.tab && ds.tab==='manage') S.dom=null; S.tab=ds.tab; S.briefDate=null; window.scrollTo(0,0); render(); return; }
   if (ds.ed && !ED(ds.ed) && !['sched','todo'].includes(ds.ed)){ e.preventDefault(); editMenu(ds.ed); return; }
@@ -2010,7 +2013,9 @@ document.addEventListener('click', async e => {
     subMut(k, list=>{ const x=subFind(list,id); if (x){ if (d){ x.date=d; x.time=tm; } else { delete x.date; delete x.time; } } }); closeSheet(); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if (ds.subkid){ const i=ds.subkid.indexOf('|'), k=ds.subkid.slice(0,i), id=ds.subkid.slice(i+1); const v=(prompt('소소목표 (더 작은 목표)')||'').trim(); if (!v) return;
     subMut(k, list=>{ const x=subFind(list,id); if (x) (x.kids=x.kids||[]).push({id:subId(), text:v.slice(0,80), done:false}); }); subRefresh(k); return; }
-  if (ds.tdedit){ const x=itemByKey(ds.tdedit); if (!x) return; const inp=document.createElement('input'); inp.className='tdin'; inp.value=x.title; inp.maxLength=120; inp.dataset.tdin=ds.tdedit; t.replaceWith(inp); inp.focus(); return; }
+  if (ds.stedit){ const i=ds.stedit.indexOf('|'), x=subFind(subsOf(ds.stedit.slice(0,i)), ds.stedit.slice(i+1)); if (!x) return;
+    const inp=document.createElement('input'); inp.className='tdin'; inp.value=x.text; inp.maxLength=80; inp.dataset.stin=ds.stedit; t.replaceWith(inp); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); return; }
+  if (ds.tdedit){ const x=itemByKey(ds.tdedit); if (!x) return; const inp=document.createElement('input'); inp.className='tdin'; inp.value=x.title; inp.maxLength=120; inp.dataset.tdin=ds.tdedit; t.replaceWith(inp); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); return; }
   if (ds.tdx){ const L=layout(); ensureDay(L); L.day.keys=(L.day.keys||[]).filter(k=>k!==ds.tdx); L.day.carried=(L.day.carried||[]).filter(k=>k!==ds.tdx); if (!(L.day.hidden||[]).includes(ds.tdx)) (L.day.hidden=L.day.hidden||[]).push(ds.tdx); projSave(L); return; }
   if (t.id==='td-pick'){ tdPick(); return; }
   if (ds.tdmenu){ tdMenu(ds.tdmenu); return; }
@@ -2370,8 +2375,10 @@ document.getElementById('chat-in').addEventListener('input', e => { e.target.sty
 document.addEventListener('keydown', e => { const d=e.target.dataset||{}; if (e.isComposing) return;
   if (e.key==='Enter' && e.target.id==='td-new'){ e.preventDefault(); tdAdd(e.target); return; }
   if (d.tdin && e.key==='Enter'){ e.preventDefault(); tdSaveEdit(e.target); return; }
+  if (d.stin && e.key==='Enter'){ e.preventDefault(); stSaveEdit(e.target); return; }
+  if (d.stin && e.key==='Escape'){ delete d.stin; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if (d.tdin && e.key==='Escape'){ delete d.tdin; const y=window.scrollY; render(); window.scrollTo(0,y); } });
-document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.tdin) tdSaveEdit(e.target);
+document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.tdin) tdSaveEdit(e.target); if (e.target.dataset && e.target.dataset.stin) stSaveEdit(e.target);
   const d=e.target.dataset; if (d && d.tdsubin && !e.target.value.trim()) setTimeout(()=>{ const ae=document.activeElement; if (S.tdSub===d.tdsubin && !(ae && ae.dataset && ae.dataset.tdsubin)){ S.tdSub=null; const y=window.scrollY; render(); window.scrollTo(0,y); } },200); });
 document.addEventListener('keydown', e => { if (e.key==='Escape' && e.target.dataset && e.target.dataset.tdsubin){ S.tdSub=null; const y=window.scrollY; render(); window.scrollTo(0,y); } });
 // 날짜 칸 아무 데나 눌러도 달력이 뜨게
