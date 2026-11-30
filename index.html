@@ -262,6 +262,10 @@ nav .nb{position:absolute;top:0;left:50%;margin-left:6px;background:var(--up);co
 .qopt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 10px;margin:4px 0;font-size:14px;cursor:pointer} .qopt.on{outline:2px solid var(--qc)} .qopt i{width:12px;height:12px;border-radius:50%;background:var(--qc)}
 .tdpj{font-size:10.5px;font-weight:800;color:var(--sub);background:var(--chip);border-radius:6px;padding:0 5px;margin-left:5px;cursor:pointer;white-space:nowrap} .tdai{font-size:10px;margin-left:3px;opacity:.7}
 .tdm{border:0;background:none;cursor:pointer;color:var(--faint);font-size:14px;flex:none;padding:0 2px;line-height:1}
+.dbars{display:grid;gap:4px;margin:0 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.dbar{display:flex;align-items:center;gap:8px;font-size:12.5px} .dbar .dl{width:52px;font-weight:800;color:var(--sub);flex:none} .dbar b{width:22px;text-align:right;font-size:15px;flex:none}
+.dtrack{flex:1;height:12px;border-radius:99px;background:var(--chip);overflow:hidden} .dtrack i{display:block;height:100%;border-radius:99px}
+.tdrow.child{border-top:0;min-height:28px} .tdbr{color:var(--faint);font-size:12px;flex:none;margin-right:-2px} .tdrow.nestover{outline:2px dashed var(--accent);outline-offset:-2px;border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .t3b{font-size:10.5px;font-weight:900;color:#b45309;background:#fef3c7;border-radius:5px;padding:0 4px;margin-left:4px}
 .t3opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;cursor:pointer}
 .proj{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding:4px 0} .proj:first-of-type{border-top:0}
@@ -525,7 +529,7 @@ function showConnect(msg){
 const S = { data:null, tab:'today', briefDate:null, open:{}, planSeg:'calendar', memoFilter:'all', memoAll:false,
   histUnseen:false, cal:null, selDay:null, dom:null, domEdit:false, histSeg:'items', month:null,
   folder:'*', folderEdit:false, showHidden:false, expand:{}, tabInit:false };
-const TAB_META = { today:['📋','브리핑'], memo:['📝','메모'], plan:['🗓️','일정'], history:['📚','기록'], watch:['📈','지표'], manage:['🎓','공부'] };
+const TAB_META = { today:['✅','오늘'], brief:['📰','브리핑'], track:['🎯','추적'], seed:['🌱','씨앗'], memo:['📝','메모'], plan:['🗓️','일정'], history:['📚','기록'], watch:['📈','지표'], manage:['🎓','공부'] };
 const MEMO_LIMIT = 40;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -604,6 +608,9 @@ document.addEventListener('pointermove', e => {
       const emp=list.querySelector('.empty-b'); if (emp) emp.remove(); if (CK.row.nextSibling!==before || CK.row.parentNode!==list) list.insertBefore(CK.row, before||null); }
     edgeScroll(e, el); return; }
   if (LD){ e.preventDefault(); const Y=e.clientY+LD.off; LD.ghost.style.top=(Y-LD.dy)+'px';
+    if (LD.box.dataset.lkind==='today'){ const tg=[...LD.box.children].find(b=>{ if (b===LD.el || !b.dataset.litem) return false; const r=b.getBoundingClientRect(); return Y>r.top+r.height*0.3 && Y<r.bottom-r.height*0.3; });
+      LD.box.querySelectorAll('.nestover').forEach(b=>{ if (b!==tg) b.classList.remove('nestover'); }); LD.nest = tg || null;
+      if (tg){ tg.classList.add('nestover'); edgeScroll(e, LD.el); return; } }
     const sib=[...LD.box.children].filter(x=>x.dataset.litem!=null && x!==LD.el);
     const before=sib.find(b=>{ const r=b.getBoundingClientRect(); return Y < r.top + r.height/2; });
     if (LD.el.nextSibling!==before) LD.box.insertBefore(LD.el, before||null);
@@ -622,10 +629,15 @@ document.addEventListener('pointerup', () => {
     const L=layout(); L.items={};
     document.querySelectorAll('.checklist .bucket[data-bucket]').forEach(b => { L.items[b.dataset.bucket]=[...b.querySelectorAll('.blist .ck')].map(r=>r.dataset.ck); });
     saveLayout(L); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
-  if (LD){ const {el, box, ghost}=LD; LD=null; ghost.remove(); el.classList.remove('lph'); S.noClick=Date.now();
+  if (LD){ const {el, box, ghost}=LD; const LD_nest=LD.nest; LD=null; ghost.remove(); el.classList.remove('lph'); S.noClick=Date.now();
     if (box.dataset.lkind==='gphoto'){ galSaveOrder(S.galOpen, [...box.children].map(x=>x.dataset.litem).filter(Boolean)); S.galEditOpen=true; const sc=$('#sheet').scrollTop; galPostSheet(S.galOpen); $('#sheet').scrollTop=sc; return; }
     if (box.dataset.lkind==='sched' || box.dataset.lkind==='todo'){ const L=layout(); L[box.dataset.lkind+'Order']=[...box.children].map(x=>x.dataset.litem).filter(Boolean); saveLayout(L); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
-    if (box.dataset.lkind==='today'){ const L=layout(); ensureDay(L); L.day.keys=[...box.children].map(x=>x.dataset.litem).filter(Boolean); projSave(L); return; }
+    if (box.dataset.lkind==='today'){ const L=layout(); ensureDay(L); const k=el.dataset.litem; box.querySelectorAll('.nestover').forEach(b=>b.classList.remove('nestover'));
+      if (LD_nest){ if (!setParent(L, k, LD_nest.dataset.litem)) toast('자기 안에는 넣을 수 없어요'); else toast('📥 안에 넣었어요'); projSave(L); return; }
+      L.day.keys=[...box.children].map(x=>x.dataset.litem).filter(Boolean);
+      // 위아래로만 옮겼으면: 바로 위 줄이 원래 부모거나 같은 부모의 형제면 부모 유지, 아니면 바깥으로
+      const op=parentOf(k), prev=el.previousElementSibling, pk=prev && prev.dataset.litem; if (op && !(pk===op || (pk && parentOf(pk)===op))) setParent(L, k, null);
+      projSave(L); return; }
     if (box.dataset.lkind==='cards'){ box.classList.remove('cardsdrag'); const L=layout(); L.cards=[...box.children].map(x=>x.dataset.litem).filter(Boolean); saveLayout(L); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
     saveWlOrder(box.dataset.lkind, [...box.children].filter(x=>x.dataset.litem!=null).map(x=>x.dataset.litem), el.dataset.litem); return; }
   if (CB){ const {el, ghost}=CB; CB=null; ghost.remove(); el.classList.remove('bph');
@@ -1024,7 +1036,7 @@ function tdQ(k){ const q=(S._qOf||{})[k]; if (q && q!=='late') return q; const L
 function tdRow(x, o){ const pin=(layout().pins||[]).includes(x.k), q=tdQ(x.k), qd=QUADS.find(z=>z.id===q)||{}, subs=o.today?subsOf(x.k):[];
   const when = x.type==='schedule' ? `<button class="tdwhen" data-tdwhen="${esc(x.k)}" title="날짜·시간 바꾸기">${dTag(x.date)}<span class="tm">${x.o.time?esc(x.o.time):'⏰'}</span></button>`
     : `<button class="tdwhen empty" data-tdwhen="${esc(x.k)}" title="날짜·시간 넣기">📅</button>`;
-  return `<div class="tdrow ${x.o.done?'done':''}" ${o.grip?`data-litem="${esc(x.k)}"`:''}>${o.grip?(pin?'<span class="tdpin-on" title="고정됨">📌</span>':'<span class="lgrip" title="끌어서 순서 바꾸기">⠿</span>'):''}<input type="checkbox" class="chk" data-done="${x.type}:${esc(x.o.id)}" ${x.o.done?'checked':''}>
+  return `<div class="tdrow ${x.o.done?'done':''} ${o.depth?'child':''}" data-k="${esc(x.k)}" ${o.grip?`data-litem="${esc(x.k)}"`:''} ${o.depth?`style="margin-left:${o.depth*22}px"`:''}>${o.depth?'<span class="tdbr">└</span>':''}${o.grip?(pin?'<span class="tdpin-on" title="고정됨">📌</span>':'<span class="lgrip" title="끌어서 순서 바꾸기">⠿</span>'):''}<input type="checkbox" class="chk" data-done="${x.type}:${esc(x.o.id)}" ${x.o.done?'checked':''}>
     <button class="tdq" data-tdq="${esc(x.k)}" style="--qc:${bucketColor(q)}" title="${esc(qd.name||'')} · 눌러서 중요도 바꾸기"></button>${o.car&&!x.o.done?'<span class="tdc">↩어제</span>':''}${when}
     <span class="tdt" data-tdedit="${esc(x.k)}" title="눌러서 바로 고치기"><span class="tdtx">${esc(x.title)}</span>${tdProjChip(x.k)}${(layout().auto||{})[x.k]?`<span class="tdai" title="Claude가 자동으로 분류했어요">🤖</span>`:''}${subs.length?` <span class="skc">${subs.filter(z=>z.done).length}/${subs.length}</span>`:''}</span>
     ${o.today?`<button class="tdsb" data-tdsub="${esc(x.k)}" title="하위 체크리스트 추가">↳</button>`:''}<button class="tdp ${pin?'on':''}" data-tdpin="${esc(x.k)}" title="${pin?'고정 풀기':'맨 위에 고정'}">📌</button><button class="tdm" data-tdmenu="${esc(x.k)}" title="프로젝트·중요도·날짜">⋯</button>${o.today?`<button class="x" data-tdx="${esc(x.k)}" title="오늘 목록에서 빼기">✕</button>`:`<button class="tdgo" data-tdpick="${esc(x.k)}" title="금일 체크리스트로 당겨 오기">☀️</button>`}
@@ -1041,8 +1053,35 @@ function tdMenu(k){ const x=itemByKey(k); if (!x) return; const ps=(layout().pro
   openSheet(`<h3>⋯ 「${esc(x.title)}」</h3><div class="faint">🗂️ 프로젝트에 넣기 (태그로 연결돼 프로젝트 아래에 모여요)</div>
     ${ps.map(p=>`<button class="t3opt" data-tdproj="${esc(k)}|${esc(p.id)}">${mine.has(p.id)?'✓ ':''}🗂️ ${esc(p.name)}</button>`).join('')}
     <button class="t3opt" data-tdnewproj="${esc(k)}">＋ 이 일로 새 프로젝트 만들기</button>
+    <div class="faint" style="margin-top:8px">🪜 상위·하위</div>
+    <button class="t3opt" data-tdparsheet="${esc(k)}">📥 다른 일 안에 넣기${parentOf(k)?` (지금: ${esc((itemByKey(parentOf(k))||{}).title||'')})`:''}</button>
+    <button class="t3opt" data-tdmkpar="${esc(k)}">⬆️ 이 일을 담을 상위 항목 새로 만들기</button>
     <div class="emenu" style="margin-top:8px"><button data-tdq="${esc(k)}"><span style="font-size:20px">🔴</span><span>중요도</span></button><button data-tdwhen="${esc(k)}"><span style="font-size:20px">⏰</span><span>날짜·시간</span></button>${x.type==='todo'?'':`<button data-tdsub="${esc(k)}"><span style="font-size:20px">↳</span><span>하위 항목</span></button>`}</div>
     <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); }
+function parentOf(k){ const p=(layout().parent||{})[k]; if (!p || p===k) return null; const x=itemByKey(p); return x && !x.o.done ? p : null; }
+function childrenOf(pk){ const L=layout(), P=L.parent||{}, T=S.data.today, doneT=new Set(((L.doneLog||{})[T]||[]).map(z=>z.k)), ord=(L.day&&L.day.keys)||[];
+  return Object.keys(P).filter(c=>P[c]===pk && parentOf(c)===pk).map(itemByKey).filter(x=>x && (!x.o.done || doneT.has(x.k)))
+    .sort((a,b)=>{ const ia=ord.indexOf(a.k), ib=ord.indexOf(b.k); return (ia<0?999:ia)-(ib<0?999:ib) || (a.date||'9999').localeCompare(b.date||'9999'); }); }
+function hasAncestorIn(k, set){ let p=parentOf(k), n=0; while (p && n<6){ if (set.has(p)) return true; p=parentOf(p); n++; } return false; }
+function setParent(L, c, p){ L.parent=L.parent||{}; if (!p){ delete L.parent[c]; return true; } let q=p, n=0; while (q && n<8){ if (q===c) return false; q=L.parent[q]; n++; } L.parent[c]=p; return true; }
+// 나무 모양으로 그리기: 뿌리 줄 아래에 자식 줄을 들여 씀 (shown 에 그려진 키를 모은다)
+function treeRows(roots, o, shown){ const out=[]; const walk=(x,d)=>{ if (shown.has(x.k)) return; shown.add(x.k); out.push(tdRow(x, Object.assign({}, o, {depth:d, car:o.carSet && o.carSet.has(x.k)}))); if (d<3) childrenOf(x.k).forEach(c=>walk(c,d+1)); };
+  roots.forEach(x=>walk(x,0)); return out.join(''); }
+function todayTree(L){ const list=dayItems(L, L.day, S.data.today), keys=new Set(list.map(x=>x.k)); return list.filter(x=>!hasAncestorIn(x.k, keys)); }
+function tdParentSheet(k){ const x=itemByKey(k); if (!x) return; const cur=parentOf(k);
+  const cands=[...document.querySelectorAll('.tdbox .tdrow[data-litem], .pdbox .tdrow[data-k]')].map(r=>r.dataset.litem||r.dataset.k).filter((v,i,a)=>v && v!==k && a.indexOf(v)===i).map(itemByKey).filter(Boolean);
+  openSheet(`<h3>📥 「${esc(x.title)}」 을 어디 안에 넣을까요?</h3><div class="faint">고른 일 아래로 들여 써져요 (상위 → 하위)</div>
+    ${cands.map(c=>`<button class="t3opt" data-tdpar="${esc(k)}|${esc(c.k)}">${c.k===cur?'✓ ':''}${c.date?dTag(c.date):''}${esc(c.title)}</button>`).join('') || '<div class="empty">넣을 곳이 없어요</div>'}
+    ${cur?`<button class="t3opt" data-tdpar="${esc(k)}|">⤴ 상위에서 빼기 (맨 바깥으로)</button>`:''}
+    <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); $('#sheet').style.maxHeight='86vh'; $('#sheet').style.overflow='auto'; }
+async function tdMakeParent(k){ const x=itemByKey(k); if (!x) return; const v=(prompt('상위 항목 이름 (이 일을 안에 담을 큰 일)', '')||'').trim(); if (!v) return;
+  const T=S.data.today, beforeS=new Set((S.data.schedules||[]).map(z=>z.id)), beforeT=new Set((S.data.todos||[]).map(z=>z.id)); toast('저장 중…');
+  try { S.data = x.date ? await call('uiSaveSchedule', {title:v, date:x.date, time:''}) : await call('uiAddTodo', v); }
+  catch(e){ toast('저장 실패 · 다시 불러올게요'); try{ S.data=await call('uiLoad'); render(); }catch(_){} return; }
+  const ns=(S.data.schedules||[]).find(z=>!beforeS.has(z.id) && z.title===v), nt=(S.data.todos||[]).find(z=>!beforeT.has(z.id) && z.text===v), pk = ns ? 's:'+ns.id : nt ? 't:'+nt.id : null;
+  if (!pk) { render(); return; } const L=layout(); ensureDay(L);
+  const keys=L.day.keys||[], i=keys.indexOf(k); if (S._tdKeys && S._tdKeys.has(k)){ if (i>=0) keys.splice(i,0,pk); else keys.push(pk); L.day.keys=keys; }
+  setParent(L, k, pk); projSave(L); toast('⬆️ 상위 항목을 만들고 안에 넣었어요'); }
 function tdQSheet(k){ const x=itemByKey(k); if (!x) return; const cur=tdQ(k);
   openSheet(`<h3>중요도 · 「${esc(x.title)}」</h3><div class="faint">아래 4분면 칸도 같이 바뀌어요</div>${QUADS.map((q,i)=>`<button class="qopt ${q.id===cur?'on':''}" style="--qc:${bucketColor(q.id,i)}" data-tdqset="${esc(k)}|${q.id}"><i></i>${esc(q.name)} <span class="faint" style="margin-left:auto">${esc(q.act)}</span></button>`).join('')}
     <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); }
@@ -1059,12 +1098,12 @@ function periodBoxes(L){
   const P=[['🌅 내일 할 일',T,addDays(T,1)], ['📆 이번 주',addDays(T,1),sun], ['📆 다음 주',sun,nsun], ['📆 2주 뒤',nsun,w2], ['🗓️ 다음 달까지',w2,nmEnd]];
   const items=(S.data.schedules||[]).filter(o=>!o.done && o.date && o.date>T && !inT.has('s:'+o.id)).map(o=>itemByKey('s:'+o.id))
     .sort((a,b)=>(a.date+(a.o.time||'99')).localeCompare(b.date+(b.o.time||'99')));
-  const used=new Set();
-  return P.map(([name,lo,hi])=>{ if (hi<=lo) return ''; const mine=items.filter(x=>!used.has(x.k) && x.date>lo && x.date<=hi); mine.forEach(x=>used.add(x.k));
+  const used=new Set(), allShown=new Set([...inT, ...items.map(x=>x.k)]), drawn=new Set(inT);
+  return P.map(([name,lo,hi])=>{ if (hi<=lo) return ''; const mine=items.filter(x=>!used.has(x.k) && x.date>lo && x.date<=hi && !hasAncestorIn(x.k, allShown)); mine.forEach(x=>used.add(x.k));
     if (name!=='🌅 내일 할 일' && lo<addDays(T,1)) lo=addDays(T,1); const list=pinFirst(L, mine); if (!list.length && !ed) return '';
     const rng = addDays(lo,1)===hi ? md(hi) : `${md(addDays(lo,1))} ~ ${md(hi)}`;
     return `<div class="t3box pdbox"><div class="ph">${name} <span class="faint" style="font-weight:600;font-size:12px">${rng}</span><span class="count">${list.length}</span></div>
-      ${list.map(x=>tdRow(x,{})).join('') || '<div class="tdempty">비어 있어요</div>'}</div>`; }).join(''); }
+      ${treeRows(list, {}, drawn) || '<div class="tdempty">비어 있어요</div>'}</div>`; }).join(''); }
 // 날짜가 바뀌면: 어제 목록에서 못 끝낸 것 → 오늘 맨 위로 (↩어제)
 function ensureDay(L){ const T=S.data.today; if (L.day && L.day.date===T) return false;
   const old=L.day, carried = old && old.date ? dayItems(L, old, old.date).filter(x=>!x.o.done).map(x=>x.k) : [];
@@ -1075,7 +1114,7 @@ function logDone(L, k, title, v){ const T=S.data.today; L.doneLog=L.doneLog||{};
 function todayBox(L){
   const T=S.data.today, list=dayItems(L, L.day, T), dn=list.filter(x=>x.o.done).length, car=new Set(L.day.carried||[]);
   return `<div class="t3box tdbox"><div class="ph">📅 금일 체크리스트 <span class="faint" style="font-weight:600;font-size:12px">${md(T)}</span><span class="count">${dn}/${list.length}</span><span class="sp"></span><button class="tbtn" id="td-pick" title="체크리스트에서 골라 넣기">📋 가져오기</button></div>
-    <div data-lkind="today">${list.map(x=>tdRow(x,{grip:1, car:car.has(x.k), today:1})).join('') || '<div class="tdempty">오늘 할 일이 없어요 · 아래에 적거나 📋 가져오기</div>'}</div>
+    <div data-lkind="today">${treeRows(todayTree(L), {grip:1, carSet:car, today:1}, new Set()) || '<div class="tdempty">오늘 할 일이 없어요 · 아래에 적거나 📋 가져오기</div>'}</div>
     <div class="tdaddrow"><input class="tdnew" id="td-new" placeholder="＋ 할 일 추가 (Enter)" maxlength="120"><input type="date" id="td-date" value="${esc(S.tdDate && S.tdDate>=T ? S.tdDate : T)}" title="날짜 (연·월·일)">
       <button class="tbtn" data-tdd="0">오늘</button><button class="tbtn" data-tdd="1">내일</button></div></div>`; }
 function tdPick(){ const inT=S._tdKeys||new Set(), items=checkItems().filter(x=>!inT.has(x.k)).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
@@ -1196,7 +1235,7 @@ const bIcon = n => { const m=String(n).match(/^\s*(\p{Extended_Pictographic}️?
 function checklistCard(){
   const d=S.data, cb = checkBuckets(), {out, L, lateOn} = cb, nNormal=out.length;
   if (ensureDay(L)){ keepLayout(L); saveLayout(L); }
-  S._tdKeys = new Set(dayItems(L, L.day, d.today).map(x=>x.k));
+  { const sh=new Set(); treeRows(todayTree(L), {grip:1, today:1}, sh); S._tdKeys = sh; }
   S._qOf = {}; cb.out.forEach(o=>o.list.forEach(x=>{ S._qOf[x.k]=o.b.id; })); cb.late.forEach(x=>{ S._qOf[x.k]='late'; });
   // ⏰ 마감순(기본 켜짐): 칸 안에서 마감 있는 것 = 급한 순으로 위, 마감 없는 것은 그 아래 끌어 둔 순서
   const sortOn = L.sortDue !== false, dk = x => x.date + ' ' + (x.o.time || '99:99');
@@ -1222,7 +1261,10 @@ function checklistCard(){
   const qb = id => L.buckets.find(b=>b.id===id);
   const grid = `<div class="qaxis"><span>⏰ 긴급</span><span>🕊 안 급함</span></div><div class="qgrid">${['q1','q2','q3','q4'].map(id=>bk(qb(id))).join('')}</div>`;
   const extra = L.buckets.filter(b=>b.id!=='late' && !isQ(b.id)).map((b,i)=>bk(b,i)).join('');
-  const cards = todayBox(L) + periodBoxes(L) + projBox(L) + lateHtml + grid + extra;
+  const dcx = n => [].concat(...cb.out.map(o=>o.list)).filter(x=>x.date && dayDiff(x.date)>=0 && dayDiff(x.date)<=n).length, d14=Math.max(1,dcx(14));
+  const dBars = `<div class="dbars">${[[3,'3일 내','#ef4444'],[7,'7일 내','#f97316'],[14,'14일 내','#eab308']].map(([n,l,c])=>{ const v=dcx(n);
+    return `<div class="dbar"><span class="dl">${l}</span><span class="dtrack"><i style="width:${v?Math.max(6,Math.round(v/d14*100)):0}%;background:${c}"></i></span><b style="color:${c}">${v}</b></div>`; }).join('')}</div>`;
+  const cards = dBars + todayBox(L) + periodBoxes(L) + projBox(L) + lateHtml + grid + extra;
   // ⚖️ 균형 막대 + 한 줄 조언 (아이젠하워: ①이 넘치면 ②를 미뤄 온 신호)
   const [a,b2,c,d4] = ['q1','q2','q3','q4'].map(qn), tot=a+b2+c+d4;
   const adv = late.length ? ['late',`⚠️ 밀린 일 ${late.length}개 — 오늘 끝내거나 날짜부터 다시 잡기`]
@@ -1238,7 +1280,8 @@ function checklistCard(){
   const counts = L.buckets.map((b,i) => `<span class="ckc" title="${esc(b.name)}" style="background:color-mix(in srgb,${bucketColor(b.id,i)} 16%,var(--chip));color:color-mix(in srgb,${bucketColor(b.id,i)} 80%,var(--ink))">${bIcon(b.name)} ${b.id==='late'?late.length:out.find(x=>x.b.id===b.id).list.length}</span>`).join('');
   const dd = [].concat(...out.map(o=>o.list)).filter(x=>x.date).map(x=>dayDiff(x.date)).filter(n=>n>=0);
   const dc = n => dd.filter(x=>x<=n).length;
-  const dHtml = dd.some(n=>n<=14) ? `<span class="sep">│</span><span class="dtag r dcnt" title="3일 안에 마감">3일 내 <b>${dc(3)}</b></span><span class="dtag o dcnt" title="7일 안에 마감">7일 내 <b>${dc(7)}</b></span><span class="dtag y dcnt" title="14일 안에 마감">14일 내 <b>${dc(14)}</b></span>` : '';
+  const dHtml0 = dd.some(n=>n<=14) ? `<span class="sep">│</span><span class="dtag r dcnt" title="3일 안에 마감">3일 내 <b>${dc(3)}</b></span><span class="dtag o dcnt" title="7일 안에 마감">7일 내 <b>${dc(7)}</b></span><span class="dtag y dcnt" title="14일 안에 마감">14일 내 <b>${dc(14)}</b></span>` : '';
+  const dHtml = '';
   return `<details class="card checklist ${ed?'editing':''}" ${ccol('check')} ${S.checkOpen===false?'':'open'}><summary class="cksum">${cardGrip('check')}✅ 체크리스트 ${counts}${dHtml}<span class="sp"></span>
       <button class="tbtn edbtn subsw ${L.subsOff?'':'on'}" id="subs-toggle" title="소목표 보이기/숨기기">📌 소목표 ${L.subsOff?'끔':'켬'}</button><button class="tbtn edbtn" id="todo-new" title="할 일 추가">＋</button>${editBtn('check')}<span class="chev" title="눌러서 접기/펴기">▾</span></summary>${balance}${advHtml}${warn}
     ${tf?`<div class="ckfilter">🏷️ ${tagPill(tagDefs().find(t=>t.id===tf), `data-ctag="${tf}"`, true)} 태그만 보는 중<button class="tbtn" data-ctag="${tf}" style="margin-left:auto">✕ 전체 보기</button></div>`:''}
@@ -1348,8 +1391,8 @@ function vowCard(){
     ${has ? `<ol>${v.filter(x=>String(x).trim()).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : `<div class="faint">✏️ 를 눌러 매일 볼 다짐 3가지를 적어 두세요</div>`}</section>`;
 }
 function viewToday(){
-  const parts = { check: checklistCard, ind: indicatorsCard, seed: () => seedCard('today'), track: trackCard, brief: briefBlock };
-  return vowCard() + `<div data-lkind="cards">${cardOrder().map(k => { const h=parts[k](); return h ? `<div class="tcard" data-litem="${k}">${h}</div>` : ''; }).join('')}</div>`;
+  // 브리핑·추적·씨앗은 각자 탭으로, 관심 지표는 📈 지표 탭 맨 위로 옮김
+  return vowCard() + `<div class="tcard">${checklistCard()}</div>`;
 }
 function schedRow(s, showDate, grip){
   const [t,c] = dday(s.date);
@@ -1674,7 +1717,8 @@ function quoteCell(sym){
   if(!q) return '<span class="faint">조회 실패</span>';
   return `<b style="font-variant-numeric:tabular-nums">${fmtNum(q.price)}</b><div class="faint">전일 ${pct(q.d1)} · 1주 ${pct(q.d5)}</div>`;
 }
-function viewWatch(){
+function viewWatch(){ return indicatorsCard() + viewWatch0(); }
+function viewWatch0(){
   const items = wlItems(), have = new Set(items.map(x=>x.symbol));
   const on = items.filter(x=>x.enabled!==false).length;
   const rows = items.map((it,i)=>`<div data-litem="${i}"><div class="row wl-row" style="align-items:center">
@@ -1837,14 +1881,15 @@ function viewDomain(dom){
   if (hiddenN) html += `<div class="form-row"><button class="btn ghost" id="toggle-hidden">${S.showHidden?'숨긴 항목 감추기':`숨긴 항목 ${hiddenN}건 보기`}</button></div>`;
   return html;
 }
-const TITLES={today:'브리핑',memo:'메모',plan:'일정·할 일',history:'기록',watch:'지표',manage:'공부'};
+const TITLES={today:'오늘',brief:'일일 브리핑',track:'추적 중',seed:'씨앗',memo:'메모',plan:'일정·할 일',history:'기록',watch:'지표',manage:'공부'};
 const WIDE = window.matchMedia('(min-width:1000px)');
 function setBadge(id, n){ const e=$(id); if(!e) return; e.textContent=n>99?'99+':String(n); e.classList.toggle('hidden', !n); }
 function renderNav(){
   const t = S.data.tabs || {order:Object.keys(TAB_META), hidden:[]};
-  const vis = t.order.filter(x => TAB_META[x] && !(t.hidden||[]).includes(x));
+  const ord = t.order.slice(); ['seed','track','brief'].forEach(x => { if (!ord.includes(x)) ord.splice(Math.max(0, ord.indexOf('today')+1), 0, x); }); // 새 탭은 「오늘」 바로 뒤
+  const vis = ord.filter(x => TAB_META[x] && !(t.hidden||[]).includes(x));
   if (!S.tabInit || !vis.includes(S.tab)) { S.tab = vis[0] || 'today'; S.tabInit = true; }
-  $('#nav').innerHTML = vis.map(x => `<button data-tab="${x}" class="${x===S.tab?'on':''}"><span class="i">${TAB_META[x][0]}</span>${TAB_META[x][1]}${x==='today'?'<span class="nb hidden" id="nb-today"></span>':x==='memo'?'<span class="nb hidden" id="nb-memo"></span>':''}</button>`).join('');
+  $('#nav').innerHTML = vis.map(x => `<button data-tab="${x}" class="${x===S.tab?'on':''}"><span class="i">${TAB_META[x][0]}</span>${TAB_META[x][1]}${x==='brief'?'<span class="nb hidden" id="nb-today"></span>':x==='memo'?'<span class="nb hidden" id="nb-memo"></span>':''}</button>`).join('');
 }
 function render(){
   if(!S.data) return;
@@ -1854,7 +1899,7 @@ function render(){
   $('#title').textContent=TITLES[S.tab];
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
   const draft = $('#memo-in') ? $('#memo-in').value : '';
-  const v={today:viewToday,memo:viewMemo,plan:viewPlan,history:viewHistory,watch:viewWatch,manage:viewManage}[S.tab]();
+  const v={today:viewToday,brief:()=>briefBlock(),track:()=>trackCard()||'<div class="empty">🎯 추적 중인 항목이 없어요 · 메모나 카드에서 🎯 를 켜 보세요</div>',seed:()=>seedCard('today'),memo:viewMemo,plan:viewPlan,history:viewHistory,watch:viewWatch,manage:viewManage}[S.tab]();
   $('#view').innerHTML=v;
   if ($('#memo-in') && draft) $('#memo-in').value = draft;
   // 짧은 카드는 접기/더 보기 없이 그대로
@@ -2019,6 +2064,10 @@ document.addEventListener('click', async e => {
   if (ds.tdx){ const L=layout(); ensureDay(L); L.day.keys=(L.day.keys||[]).filter(k=>k!==ds.tdx); L.day.carried=(L.day.carried||[]).filter(k=>k!==ds.tdx); if (!(L.day.hidden||[]).includes(ds.tdx)) (L.day.hidden=L.day.hidden||[]).push(ds.tdx); projSave(L); return; }
   if (t.id==='td-pick'){ tdPick(); return; }
   if (ds.tdmenu){ tdMenu(ds.tdmenu); return; }
+  if (ds.tdparsheet){ closeSheet(); tdParentSheet(ds.tdparsheet); return; }
+  if (ds.tdmkpar){ closeSheet(); tdMakeParent(ds.tdmkpar); return; }
+  if (ds.tdpar!==undefined){ const i=ds.tdpar.indexOf('|'), c=ds.tdpar.slice(0,i), p=ds.tdpar.slice(i+1), L=layout();
+    if (!setParent(L, c, p||null)) return toast('자기 안에는 넣을 수 없어요'); closeSheet(); projSave(L); toast(p?'📥 안에 넣었어요':'⤴ 바깥으로 뺐어요'); return; }
   if (ds.tdproj){ const i=ds.tdproj.indexOf('|'), k=ds.tdproj.slice(0,i), pid=ds.tdproj.slice(i+1), L=layout();
     if (projOfKey(k).some(p=>p.id===pid)){ const p=L.projects.find(z=>z.id===pid); L.tags[k]=(L.tags[k]||[]).filter(t=>!(p.tags||[]).includes(t)); if (!L.tags[k].length) delete L.tags[k]; closeSheet(); projSave(L); toast('프로젝트에서 뺐어요'); return; }
     tdToProj(L, k, pid); closeSheet(); projSave(L); toast('🗂️ 프로젝트에 넣었어요'); return; }
