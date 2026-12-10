@@ -266,6 +266,7 @@ nav .nb{position:absolute;top:0;left:50%;margin-left:6px;background:var(--up);co
 .dbar{display:flex;align-items:center;gap:8px;font-size:12.5px} .dbar .dl{width:52px;font-weight:800;color:var(--sub);flex:none} .dbar b{width:22px;text-align:right;font-size:15px;flex:none}
 .dtrack{flex:1;height:12px;border-radius:99px;background:var(--chip);overflow:hidden} .dtrack i{display:block;height:100%;border-radius:99px}
 .tdrow.child{border-top:0;min-height:28px} .tdbr{color:var(--faint);font-size:12px;flex:none;margin-right:-2px} .tdrow.nestover{outline:2px dashed var(--accent);outline-offset:-2px;border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.tdrow.pending{opacity:.6} .tdrow.pending button,.tdrow.pending input,.tdrow.pending .tdt{pointer-events:none}
 .t3b{font-size:10.5px;font-weight:900;color:#b45309;background:#fef3c7;border-radius:5px;padding:0 4px;margin-left:4px}
 .t3opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;cursor:pointer}
 .proj{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding:4px 0} .proj:first-of-type{border-top:0}
@@ -1036,7 +1037,7 @@ function tdQ(k){ const q=(S._qOf||{})[k]; if (q && q!=='late') return q; const L
 function tdRow(x, o){ const pin=(layout().pins||[]).includes(x.k), q=tdQ(x.k), qd=QUADS.find(z=>z.id===q)||{}, subs=o.today?subsOf(x.k):[];
   const when = x.type==='schedule' ? `<button class="tdwhen" data-tdwhen="${esc(x.k)}" title="날짜·시간 바꾸기">${dTag(x.date)}<span class="tm">${x.o.time?esc(x.o.time):'⏰'}</span></button>`
     : `<button class="tdwhen empty" data-tdwhen="${esc(x.k)}" title="날짜·시간 넣기">📅</button>`;
-  return `<div class="tdrow ${x.o.done?'done':''} ${o.depth?'child':''}" data-k="${esc(x.k)}" ${o.grip?`data-litem="${esc(x.k)}"`:''} ${o.depth?`style="margin-left:${o.depth*22}px"`:''}>${o.depth?'<span class="tdbr">└</span>':''}${o.grip?(pin?'<span class="tdpin-on" title="고정됨">📌</span>':'<span class="lgrip" title="끌어서 순서 바꾸기">⠿</span>'):''}<input type="checkbox" class="chk" data-done="${x.type}:${esc(x.o.id)}" ${x.o.done?'checked':''}>
+  return `<div class="tdrow ${x.o.done?'done':''} ${o.depth?'child':''} ${String(x.o.id).startsWith('tmp')?'pending':''}" data-k="${esc(x.k)}" ${o.grip?`data-litem="${esc(x.k)}"`:''} ${o.depth?`style="margin-left:${o.depth*22}px"`:''}>${o.depth?'<span class="tdbr">└</span>':''}${o.grip?(pin?'<span class="tdpin-on" title="고정됨">📌</span>':'<span class="lgrip" title="끌어서 순서 바꾸기">⠿</span>'):''}<input type="checkbox" class="chk" data-done="${x.type}:${esc(x.o.id)}" ${x.o.done?'checked':''}>
     <button class="tdq" data-tdq="${esc(x.k)}" style="--qc:${bucketColor(q)}" title="${esc(qd.name||'')} · 눌러서 중요도 바꾸기"></button>${o.car&&!x.o.done?'<span class="tdc">↩어제</span>':''}${when}
     <span class="tdt" data-tdedit="${esc(x.k)}" title="눌러서 바로 고치기"><span class="tdtx">${esc(x.title)}</span>${tdProjChip(x.k)}${(layout().auto||{})[x.k]?`<span class="tdai" title="Claude가 자동으로 분류했어요">🤖</span>`:''}${subs.length?` <span class="skc">${subs.filter(z=>z.done).length}/${subs.length}</span>`:''}</span>
     ${o.today?`<button class="tdsb" data-tdsub="${esc(x.k)}" title="하위 체크리스트 추가">↳</button>`:''}<button class="tdp ${pin?'on':''}" data-tdpin="${esc(x.k)}" title="${pin?'고정 풀기':'맨 위에 고정'}">📌</button><button class="tdm" data-tdmenu="${esc(x.k)}" title="프로젝트·중요도·날짜">⋯</button>${o.today?`<button class="x" data-tdx="${esc(x.k)}" title="오늘 목록에서 빼기">✕</button>`:`<button class="tdgo" data-tdpick="${esc(x.k)}" title="금일 체크리스트로 당겨 오기">☀️</button>`}
@@ -1074,14 +1075,14 @@ function tdParentSheet(k){ const x=itemByKey(k); if (!x) return; const cur=paren
     ${cands.map(c=>`<button class="t3opt" data-tdpar="${esc(k)}|${esc(c.k)}">${c.k===cur?'✓ ':''}${c.date?dTag(c.date):''}${esc(c.title)}</button>`).join('') || '<div class="empty">넣을 곳이 없어요</div>'}
     ${cur?`<button class="t3opt" data-tdpar="${esc(k)}|">⤴ 상위에서 빼기 (맨 바깥으로)</button>`:''}
     <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); $('#sheet').style.maxHeight='86vh'; $('#sheet').style.overflow='auto'; }
-async function tdMakeParent(k){ const x=itemByKey(k); if (!x) return; const v=(prompt('상위 항목 이름 (이 일을 안에 담을 큰 일)', '')||'').trim(); if (!v) return;
-  const T=S.data.today, beforeS=new Set((S.data.schedules||[]).map(z=>z.id)), beforeT=new Set((S.data.todos||[]).map(z=>z.id)); toast('저장 중…');
-  try { S.data = x.date ? await call('uiSaveSchedule', {title:v, date:x.date, time:''}) : await call('uiAddTodo', v); }
-  catch(e){ toast('저장 실패 · 다시 불러올게요'); try{ S.data=await call('uiLoad'); render(); }catch(_){} return; }
-  const ns=(S.data.schedules||[]).find(z=>!beforeS.has(z.id) && z.title===v), nt=(S.data.todos||[]).find(z=>!beforeT.has(z.id) && z.text===v), pk = ns ? 's:'+ns.id : nt ? 't:'+nt.id : null;
-  if (!pk) { render(); return; } const L=layout(); ensureDay(L);
-  const keys=L.day.keys||[], i=keys.indexOf(k); if (S._tdKeys && S._tdKeys.has(k)){ if (i>=0) keys.splice(i,0,pk); else keys.push(pk); L.day.keys=keys; }
-  setParent(L, k, pk); projSave(L); toast('⬆️ 상위 항목을 만들고 안에 넣었어요'); }
+function tdMakeParent(k){ const x=itemByKey(k); if (!x) return; const v=(prompt('상위 항목 이름 (이 일을 안에 담을 큰 일)', '')||'').trim(); if (!v) return;
+  const id='tmp'+Date.now().toString(36), kind=x.date?'schedule':'todo', pk=(kind==='schedule'?'s:':'t:')+id;
+  const rec = kind==='schedule' ? {id, title:v, date:x.date, time:'', done:false, source:'user', createdAt:nowIso()} : {id, text:v, done:false, source:'user', createdAt:nowIso()};
+  if (kind==='schedule') S.data.schedules=(S.data.schedules||[]).concat([rec]); else S.data.todos=[rec].concat(S.data.todos||[]);
+  const L=layout(); ensureDay(L); const keys=L.day.keys||[], i=keys.indexOf(k);
+  if (S._tdKeys && S._tdKeys.has(k)){ if (i>=0) keys.splice(i,0,pk); else keys.push(pk); L.day.keys=keys; }
+  setParent(L, k, pk); keepLayout(L); { const y=window.scrollY; render(); window.scrollTo(0,y); } toast('⬆️ 상위 항목을 만들고 안에 넣었어요');
+  addLater(kind, rec, kind==='schedule'?'uiSaveSchedule':'uiAddTodo', kind==='schedule'?[{title:v, date:x.date, time:''}]:[v]); }
 function tdQSheet(k){ const x=itemByKey(k); if (!x) return; const cur=tdQ(k);
   openSheet(`<h3>중요도 · 「${esc(x.title)}」</h3><div class="faint">아래 4분면 칸도 같이 바뀌어요</div>${QUADS.map((q,i)=>`<button class="qopt ${q.id===cur?'on':''}" style="--qc:${bucketColor(q.id,i)}" data-tdqset="${esc(k)}|${q.id}"><i></i>${esc(q.name)} <span class="faint" style="margin-left:auto">${esc(q.act)}</span></button>`).join('')}
     <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); }
@@ -1121,10 +1122,28 @@ function tdPick(){ const inT=S._tdKeys||new Set(), items=checkItems().filter(x=>
   openSheet(`<h3>📋 금일 체크리스트에 넣기</h3>${items.map(x=>`<button class="t3opt" data-tdpick="${esc(x.k)}">${dTag(x.date)}${esc(x.type==='schedule'?x.o.title:x.o.text)}</button>`).join('') || '<div class="empty">넣을 항목이 없어요</div>'}
     <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); $('#sheet').style.maxHeight='86vh'; $('#sheet').style.overflow='auto'; }
 function tdKeysAdd(L, k){ ensureDay(L); L.day.keys=(L.day.keys||[]).filter(x=>x!==k).concat([k]); L.day.hidden=(L.day.hidden||[]).filter(x=>x!==k); }
-async function tdAdd(inp){ const v=(inp.value||'').trim(); if (!v) return; const T=S.data.today, di=$('#td-date'), date=(di && di.value) || T;
-  inp.value=''; S.tdDate=date; toast('저장 중…');
-  try { S.data=await call('uiSaveSchedule', {title:v, date, time:''}); } catch(e){ toast('저장 실패 · 다시 불러올게요'); try{ S.data=await call('uiLoad'); render(); }catch(_){} return; }
-  { const y=window.scrollY; render(); window.scrollTo(0,y); } toast(date===T ? '📅 오늘 할 일 추가' : `📅 ${md(date)}에 추가 · 날짜가 되면 자동으로 옮겨져요`); const i=$('#td-new'); if (i) i.focus(); }
+// 임시 키(s:tmp…/t:tmp…)를 서버가 준 진짜 키로 바꿔 끼운다 (순서·부모·고정·칸·태그·하위 항목)
+function remapKey(L, from, to){ if (!from || !to || from===to) return; const sw=a=>Array.isArray(a)?a.map(k=>k===from?to:k):a;
+  if (L.day){ L.day.keys=sw(L.day.keys); L.day.carried=sw(L.day.carried); L.day.hidden=sw(L.day.hidden); } L.pins=sw(L.pins);
+  Object.keys(L.items||{}).forEach(b=>{ L.items[b]=sw(L.items[b]); });
+  ['tags','subs','auto'].forEach(f=>{ if (L[f] && L[f][from]!==undefined){ L[f][to]=L[f][from]; delete L[f][from]; } });
+  if (L.parent){ if (L.parent[from]!==undefined){ L.parent[to]=L.parent[from]; delete L.parent[from]; } Object.keys(L.parent).forEach(c=>{ if (L.parent[c]===from) L.parent[c]=to; }); } }
+// 서버에 저장(느림)하는 동안 임시 항목으로 바로 보여 주고, 응답이 오면 진짜 id 로 바꾼다
+function addLater(kind, rec, fn, args, after){
+  const tmpKey=(kind==='schedule'?'s:':'t:')+rec.id; QP++;
+  (async()=>{ try { const d=await call(fn, ...args); const list=kind==='schedule'?(d.schedules||[]):(d.todos||[]), txt=kind==='schedule'?rec.title:rec.text;
+      const real=list.filter(x=>(kind==='schedule'?x.title:x.text)===txt && (kind!=='schedule' || x.date===rec.date)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0];
+      const L=layout(); if (real){ remapKey(L, tmpKey, (kind==='schedule'?'s:':'t:')+real.id); if (after) after(L, (kind==='schedule'?'s:':'t:')+real.id); }
+      d.uiset=Object.assign({}, d.uiset||{}, {checklist:L}); if (real) saveLayout(L);
+      QP--; if (!QP){ S.data=d; if (!typing() && !$('#sheetBg').classList.contains('show')){ const y=window.scrollY; render(); window.scrollTo(0,y); } } }
+    catch(e){ QP--; toast('저장 실패 · 다시 불러올게요'); try{ S.data=await call('uiLoad'); render(); }catch(_){} } })(); }
+function tdAdd(inp){ const v=(inp.value||'').trim(); if (!v) return; const T=S.data.today, di=$('#td-date'), date=(di && di.value) || T;
+  inp.value=''; S.tdDate=date;
+  const rec={id:'tmp'+Date.now().toString(36), title:v, date, time:'', done:false, source:'user', createdAt:nowIso()};
+  S.data.schedules=(S.data.schedules||[]).concat([rec]);
+  { const y=window.scrollY; render(); window.scrollTo(0,y); } const i=$('#td-new'); if (i) i.focus();
+  toast(date===T ? '📅 추가했어요' : `📅 ${md(date)}에 추가 · 날짜가 되면 자동으로 옮겨져요`);
+  addLater('schedule', rec, 'uiSaveSchedule', [{title:v, date, time:''}]); }
 function stSaveEdit(inp){ const v=inp.dataset.stin, i=v.indexOf('|'), k=v.slice(0,i), id=v.slice(i+1), txt=(inp.value||'').trim(); delete inp.dataset.stin;
   const x=subFind(subsOf(k), id); if (x && txt && txt!==x.text){ subMut(k, list=>{ const y=subFind(list,id); if (y) y.text=txt; }); toast('수정했어요'); }
   const y=window.scrollY; render(); window.scrollTo(0,y); }
