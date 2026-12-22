@@ -467,6 +467,16 @@ details:not([open])>summary .chev,.bar.folded .chev{transform:rotate(-90deg)}
   .domgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* 📱 폰: 금일·기간 목록은 두 줄(제목 / 날짜·버튼), 입력칸은 한 줄 전체. 입력 글자 16px 미만이면 아이폰이 화면을 확대해 버린다 */
+@media (max-width:560px){
+  .t3box .ph,.pbox .ph{white-space:nowrap;gap:5px} .tdbox .ph #td-pick{padding:4px 6px;font-size:12px}
+  .tdrow{row-gap:0;column-gap:4px;padding:6px 0} .tdrow .tdt,.tdrow>.tdin{order:1;flex:1 1 calc(100% - 40px);margin-left:4px;font-size:15px;line-height:1.4}
+  .tdrow.child .tdt,.tdrow.child>.tdin{flex-basis:calc(100% - 56px)} .tdrow[data-litem] .tdt,.tdrow[data-litem]>.tdin{flex-basis:calc(100% - 78px)}
+  .tdrow .tdq,.tdrow .tdc,.tdrow .tdwhen{order:2} .tdrow .tdq{margin:0 4px 0 30px} .tdrow .tdc{margin:0} .tdrow .tdwhen{margin-right:auto;min-height:32px}
+  .tdrow .tdsb{display:none} .tdrow .tdp,.tdrow .tdm,.tdrow .tdgo,.tdrow>.x{order:3;min-width:34px;min-height:32px;padding:0} .tdrow .tdsubs{order:4;margin-left:30px}
+  .tdaddrow{flex-wrap:wrap} .tdaddrow .tdnew{flex:1 1 100%} #td-date{flex:1 1 auto}
+  .tdnew,.tdin,.subnew,#td-date{font-size:16px!important}
+}
 </style>
 </head>
 <body>
@@ -1057,7 +1067,7 @@ function tdMenu(k){ const x=itemByKey(k); if (!x) return; const ps=(layout().pro
     <div class="faint" style="margin-top:8px">🪜 상위·하위</div>
     <button class="t3opt" data-tdparsheet="${esc(k)}">📥 다른 일 안에 넣기${parentOf(k)?` (지금: ${esc((itemByKey(parentOf(k))||{}).title||'')})`:''}</button>
     <button class="t3opt" data-tdmkpar="${esc(k)}">⬆️ 이 일을 담을 상위 항목 새로 만들기</button>
-    <div class="emenu" style="margin-top:8px"><button data-tdq="${esc(k)}"><span style="font-size:20px">🔴</span><span>중요도</span></button><button data-tdwhen="${esc(k)}"><span style="font-size:20px">⏰</span><span>날짜·시간</span></button>${x.type==='todo'?'':`<button data-tdsub="${esc(k)}"><span style="font-size:20px">↳</span><span>하위 항목</span></button>`}</div>
+    <div class="emenu" style="margin-top:8px"><button data-tdq="${esc(k)}"><span style="font-size:20px">🔴</span><span>중요도</span></button><button data-tdwhen="${esc(k)}"><span style="font-size:20px">⏰</span><span>날짜·시간</span></button>${!(S._tdKeys && S._tdKeys.has(k))?'':`<button data-tdsub="${esc(k)}"><span style="font-size:20px">↳</span><span>하위 항목</span></button>`}</div>
     <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); }
 function parentOf(k){ const p=(layout().parent||{})[k]; if (!p || p===k) return null; const x=itemByKey(p); return x && !x.o.done ? p : null; }
 function childrenOf(pk){ const L=layout(), P=L.parent||{}, T=S.data.today, doneT=new Set(((L.doneLog||{})[T]||[]).map(z=>z.k)), ord=(L.day&&L.day.keys)||[];
@@ -1954,6 +1964,7 @@ function tabSheet(){
       <button class="tbtn" data-tab-up="${i}" ${i===0?'disabled':''}>▲</button><button class="tbtn" data-tab-down="${i}" ${i===t.order.length-1?'disabled':''}>▼</button>
       <label class="chk-inline" style="margin:0"><input type="checkbox" data-tab-hide="${x}" ${t.hidden.includes(x)?'checked':''}> 숨기기</label></div>`).join('')}
     <div class="form-row"><button class="btn ghost" id="tab-cancel">취소</button><button class="btn" id="tab-save">저장</button></div>
+    <h3 style="margin-top:22px">📱 아이폰 앱·위젯</h3><a class="btn ghost" href="widget.html" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">설치 방법 보기</a>
     <h3 style="margin-top:22px">⚡ 지금 브리핑 연결</h3><div class="faint" style="margin-bottom:6px">claude.ai 루틴 토큰(sk-ant-…)을 한 번 넣으면 ⚡ 버튼으로 언제든 바로 브리핑해요. 토큰은 서버에만 저장돼요.</div>
     <div class="form-row" style="margin-top:0"><input id="rt-token" type="password" autocomplete="off" placeholder="sk-ant-…"><button class="btn" style="flex:none" id="rt-save">저장</button></div>
     <h3 style="margin-top:22px">🔒 앱 비밀번호</h3><div class="faint" style="margin-bottom:6px">다른 컴퓨터·폰에서 처음 열 때 이 비밀번호만 넣으면 돼요. 바꾸면 다른 기기는 새 비밀번호로 다시 연결해야 해요.</div>

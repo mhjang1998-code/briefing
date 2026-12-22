@@ -629,7 +629,7 @@ function importData_(d) {
 /* ───────────── 앱 화면용 함수 (google.script.run 또는 외부 앱의 POST action:"ui") ───────────── */
 
 const UI_FUNCS = { uiSaveUiSetting, uiRunBrief, uiSetRoutineToken, uiSetPin, uiSetSeed, uiSaveSeedList, uiRenameSeed, uiLoad, uiAddMemo, uiEditMemo, uiDeleteMemo, uiTogglePin, uiAddComment, uiDeleteComment,
-  uiSetSeen, uiSetDomain, uiSaveDomains, uiSetEntry, uiSetEntries, uiDeleteItem, uiSaveTabs, uiSaveFolders, uiRenameFolder, uiDeleteFolder, uiSaveSchedule, uiSetDone, uiDelete, uiAddTodo, uiSaveWatchlist, uiSearch, uiQuotes,
+  uiSetSeen, uiSetDomain, uiSaveDomains, uiSetEntry, uiSetEntries, uiDeleteItem, uiSaveTabs, uiSaveFolders, uiRenameFolder, uiDeleteFolder, uiSaveSchedule, uiSetDone, uiToday, uiTodayDone, uiDelete, uiAddTodo, uiSaveWatchlist, uiSearch, uiQuotes,
   uiGallery, uiGalleryAdd, uiGalleryPhoto, uiGalleryImage, uiGalleryEdit, uiGalleryComment, uiGalleryDelComment, uiGalleryDeletePhoto, uiGalleryDelete };
 
 function uiDispatch_(body) {
@@ -1044,6 +1044,71 @@ function uiSetDone(key, type, id, done) {
     if (name === 'schedules') calApply_(id);
   });
   return uiLoad(key);
+}
+
+/* 📱 아이폰 위젯: 금일 체크리스트만 가볍게. 고르는 규칙은 앱(index.html dayItems·todayTree·childrenOf)과 같아야 한다 */
+function todayCtx_(L, T) {
+  const S = {}, D = {};
+  readAll_('schedules').forEach(o => { S[o.id] = o; }); readAll_('todos').forEach(o => { D[o.id] = o; });
+  const item = k => {
+    k = String(k); const o = (k.indexOf('s:') === 0 ? S : D)[k.slice(2)]; if (!o) return null;
+    return k.indexOf('s:') === 0 ? { k, o, title: String(o.title), date: String(o.date || ''), time: String(o.time || '') }
+      : { k, o, title: String(o.text), date: '', time: '' };
+  };
+  const doneOn = day => ((L.doneLog || {})[day] || []).map(x => x.k);
+  const day = (dayState, dt) => {
+    const hid = dayState.hidden || [], dn = doneOn(dt), out = [], seen = {}, pins = L.pins || [];
+    const push = k => { if (seen[k]) return; const x = item(k); if (!x || (x.o.done && dn.indexOf(k) < 0)) return; seen[k] = 1; out.push(x); };
+    (dayState.keys || []).forEach(push);
+    Object.keys(S).map(id => S[id]).filter(o => o.date && String(o.date) <= dt && hid.indexOf('s:' + o.id) < 0 && (!o.done || dn.indexOf('s:' + o.id) >= 0))
+      .sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99'))).forEach(o => push('s:' + o.id));
+    return out.filter(x => pins.indexOf(x.k) >= 0).concat(out.filter(x => pins.indexOf(x.k) < 0));
+  };
+  return { item, doneOn, day };
+}
+/** 날짜가 바뀌었으면 어제 못 끝낸 것을 오늘로 넘긴다(앱 ensureDay 와 같음) */
+function rollDay_(L, T) {
+  if (L.day && L.day.date === T) return;
+  const old = L.day, carried = old && old.date ? todayCtx_(L, T).day(old, old.date).filter(x => !x.o.done).map(x => x.k) : [];
+  L.day = { date: T, keys: carried.slice(), carried, hidden: [] };
+}
+function todayList_() {
+  const T = today_(), L = jsonSetting_(UI_SETTINGS.checklist, null) || {};
+  rollDay_(L, T);
+  const c = todayCtx_(L, T), P = L.parent || {}, dn = c.doneOn(T), ord = L.day.keys || [], pins = L.pins || [];
+  const parentOf = k => { const p = P[k]; if (!p || p === k) return null; const x = c.item(p); return x && !x.o.done ? p : null; };
+  const at = k => { const i = ord.indexOf(k); return i < 0 ? 999 : i; };
+  const kids = pk => Object.keys(P).filter(k => parentOf(k) === pk).map(c.item).filter(x => x && (!x.o.done || dn.indexOf(x.k) >= 0))
+    .sort((a, b) => at(a.k) - at(b.k) || (a.date || '9999').localeCompare(b.date || '9999'));
+  const list = c.day(L.day, T), keys = {}; list.forEach(x => { keys[x.k] = 1; });
+  const under = k => { let p = parentOf(k), n = 0; while (p && n < 6) { if (keys[p]) return true; p = parentOf(p); n++; } return false; };
+  const items = [], shown = {};
+  const walk = (x, depth) => {
+    if (shown[x.k]) return; shown[x.k] = 1;
+    items.push({ k: x.k, title: x.title, date: x.date, time: x.time, done: !!x.o.done, depth, pin: pins.indexOf(x.k) >= 0 });
+    if (depth < 3) kids(x.k).forEach(y => walk(y, depth + 1));
+  };
+  list.filter(x => !under(x.k)).forEach(x => walk(x, 0));
+  return { today: T, items };
+}
+function uiToday(key) { checkKey_(key); calSync_(false); return todayList_(); }
+function uiTodayDone(key, k, done) {
+  checkKey_(key); k = String(k || ''); done = !!done;
+  withLock_(() => {
+    const isS = k.indexOf('s:') === 0, name = isS ? 'schedules' : 'todos', id = k.slice(2), o = findBy_(name, 'id', id);
+    if (!o) throw new Error('이미 지워진 항목이에요.');
+    const T = today_(), L = jsonSetting_(UI_SETTINGS.checklist, null);
+    if (L) rollDay_(L, T);           // 완료 표시 전에 넘겨야 방금 체크한 일이 오늘 목록에 남는다
+    patchRow_(name, o._row, isS ? { done } : { done, doneAt: done ? nowIso_() : '' });
+    if (L) {
+      const a = ((L.doneLog = L.doneLog || {})[T] || []).filter(x => x.k !== k);
+      if (done) a.push({ k, t: String(isS ? o.title : o.text).slice(0, 80) });
+      if (a.length) L.doneLog[T] = a; else delete L.doneLog[T];
+      const v = JSON.stringify(L); if (v.length <= 40000) setSetting_(UI_SETTINGS.checklist, v);
+    }
+    if (isS) calApply_(id);
+  });
+  return todayList_();
 }
 
 function uiDelete(key, type, id) {
