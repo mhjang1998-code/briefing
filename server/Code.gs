@@ -1089,7 +1089,11 @@ function todayList_() {
     if (depth < 3) kids(x.k).forEach(y => walk(y, depth + 1));
   };
   // 기본 순서: 고정 → 오늘 날짜(시간순) → 날짜 없이 넣은 일 → 지난 일(최근 것부터). 앱 orderRoots 와 같아야 한다
-  const man = !!L.day.manual, own = x => x.o.done ? '9' : !x.date || x.date > T ? '1' : x.date === T ? '0' + (x.time || '99') : '2' + (99999999 - (+x.date.replace(/-/g, '')));
+  const subToday = k => {   // 하위 항목이 오늘이면 그 일도 오늘 할 일
+    let s = ''; const walk2 = a => (a || []).forEach(z => { if (!z.done && z.date === T) { const q = '0' + (z.time || '99'); if (!s || q < s) s = q; } walk2(z.kids); });
+    walk2((L.subs || {})[k]); return s;
+  };
+  const man = !!L.day.manual, own = x => x.o.done ? '9' : x.date !== T && subToday(x.k) ? subToday(x.k) : !x.date || x.date > T ? '1' : x.date === T ? '0' + (x.time || '99') : '2' + (99999999 - (+x.date.replace(/-/g, '')));
   const best = (x, d) => { let s = own(x); if (d < 3) kids(x.k).forEach(c => { const q = best(c, d + 1); if (q < s) s = q; }); return s; };
   list.filter(x => !under(x.k)).map((x, i) => {
     const s = best(x, 0), n = ord.indexOf(x.k) < 0 ? 9999 : ord.indexOf(x.k), g = pins.indexOf(x.k) >= 0 ? 0 : !man ? 1 : n < 9999 ? 2 : s[0] === '0' ? 1 : 3;
