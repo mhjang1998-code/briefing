@@ -80,10 +80,10 @@ function head(w, list, err, label, value) {
 // 아래쪽 버튼 두 개: 말로 추가(Claude가 일정으로 정리) · Claude와 바로 음성 대화
 function bar(w) {
   const b = w.addStack(); b.spacing = 8; b.size = new Size(0, 32);
-  [['mic.fill', '', voiceUrl(), true], ['waveform', 'Claude와 대화', TALK, false]].forEach(([ic, name, url, main]) => {
+  [['mic.fill', '', voiceUrl(), true], ['sparkles', 'Claude', TALK, false]].forEach(([ic, name, url, main]) => {
     const x = b.addStack(); x.centerAlignContent(); x.cornerRadius = 11; x.url = url; x.size = new Size(0, 32);
-    x.backgroundColor = main ? new Color('#0071e3') : C('#f2f2f7', '#2c2c2e');
-    const col = main ? Color.white() : INK; x.addSpacer(); icon(x, ic, name ? 13 : 16, col);
+    x.backgroundColor = new Color(main ? '#0071e3' : '#c8623f');
+    const col = Color.white(); x.addSpacer(); icon(x, ic, name ? 13 : 16, col);
     if (name) { x.addSpacer(5); text(x, name, Font.semiboldSystemFont(13), col); } x.addSpacer();
   });
 }
@@ -95,8 +95,8 @@ function drawXL(w, list, err, open, gone, label) {
   const b = w.addStack(); b.spacing = 8; b.size = new Size(0, 54);
   const m = b.addStack(); m.centerAlignContent(); m.size = new Size(0, 54); m.cornerRadius = 17; m.backgroundColor = new Color('#0071e3'); m.url = voiceUrl();
   m.addSpacer(); icon(m, 'mic.fill', 26, Color.white()); m.addSpacer();
-  const t = b.addStack(); t.centerAlignContent(); t.size = new Size(64, 54); t.cornerRadius = 17; t.backgroundColor = C('#f2f2f7', '#2c2c2e'); t.url = TALK;   // Claude와 바로 음성 대화
-  t.addSpacer(); icon(t, 'waveform', 22, BLUE); t.addSpacer();
+  const t = b.addStack(); t.centerAlignContent(); t.size = new Size(54, 54); t.cornerRadius = 13; t.backgroundColor = new Color('#c8623f'); t.url = TALK;   // 앱 아이콘처럼 보이는 네모: Claude 열기
+  t.addSpacer(); icon(t, 'sparkles', 24, Color.white()); t.addSpacer();
   w.addSpacer(12); head(w, list, err, label, gone ? `${gone}개 완료` : ''); w.addSpacer(4);
   const rows = xlRows();
   if (!open.length) { w.addSpacer(); text(w, gone ? '오늘 할 일을 모두 끝냈어요' : '오늘 할 일이 없어요', Font.systemFont(16), SUB); }
