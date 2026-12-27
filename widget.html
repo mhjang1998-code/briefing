@@ -21,8 +21,16 @@ li small{display:block;color:var(--sub);font-size:14px}.b{display:block;width:10
 <li>위젯 코드 복사<button class="b" id="copy" disabled>불러오는 중…</button><textarea id="code" readonly hidden aria-label="위젯 코드"></textarea></li>
 <li>Scriptable에서 새 스크립트를 만들고 빈 화면에 붙여넣기<small>위쪽 이름을 눌러 「브리핑」으로 바꾸면 찾기 쉬워요.</small><a class="b g" href="scriptable:///add">새 스크립트 열기</a></li>
 <li><b>▶ 실행</b>을 누르고 앱 비밀번호 넣기<small>비밀번호는 이 아이폰의 키체인에만 저장돼요.</small></li>
-<li>홈 화면을 길게 눌러 <b>편집 → 위젯 추가 → Scriptable</b><small>작은 크기는 다음 할 일 1개, 중간은 4개, 큰 크기는 8개와 내일·이번 주 개수까지 보여요.</small></li>
+<li>홈 화면을 길게 눌러 <b>편집 → 위젯 추가 → Scriptable</b><small>작은 크기는 다음 할 일 1개, 중간은 3개, 큰 크기는 7개와 내일·이번 주 개수까지 보여요. 중간·큰 크기에는 「말로 추가」 버튼도 있어요.</small></li>
 <li>추가한 위젯을 길게 눌러 <b>위젯 편집 → Script → 브리핑</b> 선택</li></ol>
+<h2>3. 말로 추가</h2>
+<ol><li>위젯의 <b>말로 추가</b>를 누르고 말하기<small>처음에는 마이크와 음성 인식을 허용해 주세요. 다 말하면 <b>Done</b>을 눌러요.</small></li>
+<li>1~3분 뒤 Claude가 날짜와 시간을 정리해 <b>별표</b>와 함께 체크리스트에 넣어요<small>예: “내일 세 시 치과, 금요일까지 보고서 초안”</small></li>
+<li>마이크만 크게 두고 싶으면 작은 위젯을 하나 더 추가하고 <b>위젯 편집 → Parameter</b>에 <b>음성</b>이라고 적기</li></ol>
+<h2>4. 「Claude와 대화」 버튼</h2>
+<ol><li>단축어 앱에서 새 단축어 만들기<a class="b g" href="shortcuts://create-shortcut">새 단축어 열기</a></li>
+<li>동작 추가에서 <b>Claude</b>를 찾아 음성 대화를 시작하는 동작 고르기<small>영어로는 “Start Voice Conversation”이에요. Claude 앱이 최신 버전이어야 해요.</small></li>
+<li>단축어 이름을 정확히 <b>Claude 음성</b>으로 저장<small>위젯이 이 이름을 찾아서 열어요.</small></li></ol>
 </main><script>
 const b=document.getElementById('copy'),t=document.getElementById('code');let code='';
 const load=()=>fetch('widget.js?'+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(x=>{code=x;t.value=x;b.disabled=false;b.textContent='코드 복사'}).catch(()=>{b.disabled=false;b.textContent='다시 불러오기'});

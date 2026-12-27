@@ -456,7 +456,7 @@ function apiPull_() {
   return {
     ok: true,
     today: today_(),
-    newMemos: memos.filter(m => m.status === 'new'),
+    newMemos: memos.filter(isNewMemo_),
     memosWithNewComments: memos.filter(m => m.hasNewComment),
     pinnedMemos: memos.filter(m => m.pinned),
     briefsWithNewComments: briefs.filter(b => b.hasNewComment),
@@ -561,6 +561,21 @@ function apiPush_(body) {
     append_('todos', add); counts.todos = add.length;
   }
 
+  if (body.edits && body.edits.length) {
+    counts.edits = 0;
+    body.edits.forEach(e => {
+      const k = String(e.k || ''), isS = k.indexOf('s:') === 0, name = isS ? 'schedules' : 'todos', o = findBy_(name, 'id', k.slice(2));
+      if (!o || o.done || o.recurring) return;                       // 없는 일·끝난 일·반복 일정은 건드리지 않는다
+      const p = { memoId: e.memoId || o.memoId };
+      if (e.title) p[isS ? 'title' : 'text'] = String(e.title);
+      if (isS && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) p.date = e.date;
+      if (isS && (e.time === '' || /^\d{2}:\d{2}$/.test(e.time || ''))) p.time = e.time;
+      patchRow_(name, o._row, p); if (isS) calApply_(o.id);
+      if (e.done === true) doneCore_(k, true);
+      counts.edits++;
+    });
+  }
+
   if (body.memoUpdates && body.memoUpdates.length) {
     const memos = readAll_('memos'), doms = domains_();
     body.memoUpdates.forEach(u => {
@@ -628,7 +643,7 @@ function importData_(d) {
 
 /* ───────────── 앱 화면용 함수 (google.script.run 또는 외부 앱의 POST action:"ui") ───────────── */
 
-const UI_FUNCS = { uiSaveUiSetting, uiRunBrief, uiSetRoutineToken, uiSetPin, uiSetSeed, uiSaveSeedList, uiRenameSeed, uiLoad, uiAddMemo, uiEditMemo, uiDeleteMemo, uiTogglePin, uiAddComment, uiDeleteComment,
+const UI_FUNCS = { uiSaveUiSetting, uiRunBrief, uiVoice, uiVoiceTake, uiSetRoutineToken, uiSetPin, uiSetSeed, uiSaveSeedList, uiRenameSeed, uiLoad, uiAddMemo, uiEditMemo, uiDeleteMemo, uiTogglePin, uiAddComment, uiDeleteComment,
   uiSetSeen, uiSetDomain, uiSaveDomains, uiSetEntry, uiSetEntries, uiDeleteItem, uiSaveTabs, uiSaveFolders, uiRenameFolder, uiDeleteFolder, uiSaveSchedule, uiSetDone, uiToday, uiTodayDone, uiDelete, uiAddTodo, uiSaveWatchlist, uiSearch, uiQuotes,
   uiGallery, uiGalleryAdd, uiGalleryPhoto, uiGalleryImage, uiGalleryEdit, uiGalleryComment, uiGalleryDelComment, uiGalleryDeletePhoto, uiGalleryDelete };
 
@@ -761,19 +776,57 @@ function promptRoutineToken() {
 }
 function uiRunBrief(key) {
   checkKey_(key);
-  const props = PropertiesService.getScriptProperties(), tok = props.getProperty('ROUTINE_TOKEN');
-  if (!tok) return { ok: false, needToken: true };
   const cache = CacheService.getScriptCache();
   if (cache.get('runBrief')) return { ok: false, error: '방금 실행했어요. 몇 분 뒤 ↻ 로 확인해 주세요.' };
+  const r = fireRoutine_('mode=ondemand'); if (r.ok) cache.put('runBrief', '1', 300);
+  return r;
+}
+/** 루틴을 바로 실행. text 는 정해진 두 가지(mode=ondemand / mode=voice)만 쓴다 */
+function fireRoutine_(text) {
+  const props = PropertiesService.getScriptProperties(), tok = props.getProperty('ROUTINE_TOKEN');
+  if (!tok) return { ok: false, needToken: true };
   const id = props.getProperty('ROUTINE_ID') || ROUTINE_ID;
   const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/claude_code/routines/' + id + '/fire', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + tok, 'anthropic-beta': 'experimental-cc-routine-2026-04-01', 'anthropic-version': '2023-06-01' },
-    payload: JSON.stringify({ text: 'mode=ondemand' }) });
+    payload: JSON.stringify({ text }) });
   const code = res.getResponseCode();
-  if (code >= 200 && code < 300) { cache.put('runBrief', '1', 300); return { ok: true }; }
+  if (code >= 200 && code < 300) return { ok: true };
+  if (code === 429) return { ok: false, error: '지금은 Claude를 더 부를 수 없어요. 잠시 뒤 다시 시도해 주세요.' };
   if (code === 401 || code === 403) return { ok: false, needToken: true, error: '토큰이 맞지 않아요. 다시 넣어 주세요.' };
   return { ok: false, error: '실행 실패 (' + code + ') ' + res.getContentText().slice(0, 120) };
+}
+
+/* 🎤 말로 추가: 받아쓴 글을 source=voice 메모로 남기고 루틴을 음성 모드로 부른다. text 가 비면 다시 부르기만.
+ * 루틴이 만든 일정·할 일에는 memoId 가 붙어서 앱·위젯이 별표로 보여 준다(확인하면 체크리스트 설정 vok 에 기록) */
+function uiVoice(key, text) {
+  checkKey_(key);
+  text = String(text || '').trim().slice(0, 4000);
+  const now = nowIso_(); let id = '';
+  if (text) withLock_(() => {
+    // 응답이 늦어 다시 보낸 같은 말은 새로 만들지 않는다(30분)
+    const same = readAll_('memos').find(m => m.source === 'voice' && m.text === text && Date.now() - Date.parse(m.createdAt) < 1800e3);
+    if (same) { id = same.id; return; }
+    id = newId_('m'); append_('memos', [{ id, day: today_(), text, status: 'new', folder: '', category: '', pinned: false, createdAt: now,
+    source: 'voice', seenAt: now, domain: '', study: false }]);
+  });
+  let r; try { r = fireRoutine_('mode=voice'); } catch (e) { r = { ok: false, error: '지금은 Claude를 부르지 못했어요.' }; }
+  return { id, fired: !!r.ok, needToken: !!r.needToken, error: r.error || '' };
+}
+/** 처리 중이던 것이 10분 넘게 멈췄으면 다시 새 메모로 본다 */
+function isNewMemo_(m) { return m.status === 'new' || (m.status === 'working' && !(Date.now() - Date.parse(m.sentAt) < 600e3)); }
+/** 루틴이 음성 메모를 가져간다. 거의 동시에 두 번 불려도 같은 메모를 두 번 정리하지 않게 가져가는 순간 표시한다 */
+function uiVoiceTake(key) {
+  checkKey_(key);
+  const voice = [];
+  withLock_(() => readAll_('memos').filter(m => m.source === 'voice' && isNewMemo_(m)).forEach(m => {
+    patchRow_('memos', m._row, { status: 'working', sentAt: nowIso_() }); voice.push({ id: m.id, day: m.day, text: m.text, createdAt: m.createdAt });
+  }));
+  if (!voice.length) return { today: today_(), voice };
+  const L = jsonSetting_(UI_SETTINGS.checklist, null) || {};
+  return { today: today_(), voice, projects: (L.projects || []).filter(p => !p.done).map(p => p.name),
+    open: readAll_('schedules').filter(o => !o.done).map(o => ({ k: 's:' + o.id, title: o.title, date: o.date, time: o.time }))
+      .concat(readAll_('todos').filter(o => !o.done).map(o => ({ k: 't:' + o.id, title: o.text, date: '', time: '' }))) };
 }
 
 /* 🌱 씨앗: 날짜·영역마다 0~SEED_MAX 개. 0이면 행을 지운다. 빠른 응답을 위해 씨앗만 돌려준다 */
@@ -1074,6 +1127,7 @@ function rollDay_(L, T) {
 function todayList_() {
   const T = today_(), L = jsonSetting_(UI_SETTINGS.checklist, null) || {};
   rollDay_(L, T);
+  const spoken = {}, vok = L.vok || []; readAll_('memos').forEach(m => { if (m.source === 'voice') spoken[m.id] = 1; });
   const c = todayCtx_(L, T), P = L.parent || {}, dn = c.doneOn(T), ord = L.day.keys || [], pins = L.pins || [];
   const parentOf = k => { const p = P[k]; if (!p || p === k) return null; const x = c.item(p); return x && !x.o.done ? p : null; };
   const at = k => { const i = ord.indexOf(k); return i < 0 ? 999 : i; };
@@ -1084,7 +1138,8 @@ function todayList_() {
   const items = [], shown = {};
   const walk = (x, depth) => {
     if (shown[x.k]) return; shown[x.k] = 1;
-    items.push({ k: x.k, title: x.title, date: x.date, time: x.time, done: !!x.o.done, depth, pin: pins.indexOf(x.k) >= 0 });
+    items.push({ k: x.k, title: x.title, date: x.date, time: x.time, done: !!x.o.done, depth, pin: pins.indexOf(x.k) >= 0,
+      star: !!(x.o.memoId && spoken[x.o.memoId]) && vok.indexOf(x.k) < 0 });
     if (depth < 3) kids(x.k).forEach(y => walk(y, depth + 1));
   };
   // 기본 순서: 고정 → 오늘 날짜(시간순) → 날짜 없이 넣은 일 → 지난 일(최근 것부터). 앱 orderRoots 와 같아야 한다
@@ -1114,21 +1169,22 @@ function todayList_() {
 function uiToday(key) { checkKey_(key); calSync_(false); return todayList_(); }
 function uiTodayDone(key, k, done) {
   checkKey_(key); k = String(k || ''); done = !!done;
-  withLock_(() => {
-    const isS = k.indexOf('s:') === 0, name = isS ? 'schedules' : 'todos', id = k.slice(2), o = findBy_(name, 'id', id);
-    if (!o) throw new Error('이미 지워진 항목이에요.');
-    const T = today_(), L = jsonSetting_(UI_SETTINGS.checklist, null);
-    if (L) rollDay_(L, T);           // 완료 표시 전에 넘겨야 방금 체크한 일이 오늘 목록에 남는다
-    patchRow_(name, o._row, { done, doneAt: done ? nowIso_() : '' });
-    if (L) {
-      const a = ((L.doneLog = L.doneLog || {})[T] || []).filter(x => x.k !== k);
-      if (done) a.push({ k, t: String(isS ? o.title : o.text).slice(0, 80) });
-      if (a.length) L.doneLog[T] = a; else delete L.doneLog[T];
-      const v = JSON.stringify(L); if (v.length <= 40000) setSetting_(UI_SETTINGS.checklist, v);
-    }
-    if (isS) calApply_(id);
-  });
+  withLock_(() => doneCore_(k, done));
   return todayList_();
+}
+function doneCore_(k, done) {
+  const isS = k.indexOf('s:') === 0, name = isS ? 'schedules' : 'todos', id = k.slice(2), o = findBy_(name, 'id', id);
+  if (!o) throw new Error('이미 지워진 항목이에요.');
+  const T = today_(), L = jsonSetting_(UI_SETTINGS.checklist, null);
+  if (L) rollDay_(L, T);           // 완료 표시 전에 넘겨야 방금 체크한 일이 오늘 목록에 남는다
+  patchRow_(name, o._row, { done, doneAt: done ? nowIso_() : '' });
+  if (L) {
+    const a = ((L.doneLog = L.doneLog || {})[T] || []).filter(x => x.k !== k);
+    if (done) a.push({ k, t: String(isS ? o.title : o.text).slice(0, 80) });
+    if (a.length) L.doneLog[T] = a; else delete L.doneLog[T];
+    const v = JSON.stringify(L); if (v.length <= 40000) setSetting_(UI_SETTINGS.checklist, v);
+  }
+  if (isS) calApply_(id);
 }
 
 function uiDelete(key, type, id) {

@@ -8,6 +8,9 @@ const APP = 'https://mhjang1998-code.github.io/briefing/';
 const KEY = 'briefing_app_key';
 const fm = FileManager.local();
 const CACHE = fm.joinPath(fm.documentsDirectory(), 'briefing_today.json');      // 마지막으로 받은 목록
+const SAID = fm.joinPath(fm.documentsDirectory(), 'briefing_said.json');          // 말했지만 아직 서버에 못 보낸 것
+const TALK = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Claude 음성');   // 단축어 「Claude 음성」 → Claude 앱 음성 대화
+const voiceUrl = () => { const u = URLScheme.forRunningScript(); return u + (u.includes('?') ? '&' : '?') + 'voice=1'; };
 const PEND = fm.joinPath(fm.documentsDirectory(), 'briefing_pending.json');     // 아직 서버에 못 보낸 체크
 const read = (p, d) => { try { return fm.fileExists(p) ? JSON.parse(fm.readString(p)) : d; } catch (e) { return d; } };
 const write = (p, o) => fm.writeString(p, JSON.stringify(o));
@@ -28,9 +31,16 @@ async function api(fn, args) {
 const setDone = (list, k, v) => { if (list) list.items.forEach(x => { if (x.k === k) x.done = v; }); };
 
 // 못 보낸 체크를 먼저 보내고, 최신 목록을 받는다. 실패하면 마지막 목록 + 내 체크를 그대로 보여 준다.
+// 말한 내용 보내기: 보낸 것만 하나씩 지운다
+async function sendSaid() {
+  let r = null;
+  while (read(SAID, []).length) { const t = read(SAID, [])[0]; r = await api('uiVoice', [t]); write(SAID, read(SAID, []).slice(1)); }
+  return r;
+}
 async function sync() {
   let list = null, err = '';
   try {
+    try { await sendSaid(); } catch (e) { if (/올바르지 않/.test(e.message)) throw e; }   // 말 보내기가 막혀도 목록은 보여 준다
     for (const k of Object.keys(read(PEND, {}))) {
       const v = read(PEND, {})[k]; if (v === undefined) continue;
       try { list = await api('uiTodayDone', [k, v]); }
@@ -66,18 +76,34 @@ function head(w, list, err, label, value) {
   const rf = h.addStack(); rf.size = new Size(26, 20); rf.centerAlignContent(); rf.addSpacer();
   icon(rf, 'arrow.clockwise', 12, SUB); if (rf.setAction) rf.setAction('새로고침', { id: 'refresh' });
 }
+// 아래쪽 버튼 두 개: 말로 추가(Claude가 일정으로 정리) · Claude와 바로 음성 대화
+function bar(w) {
+  const b = w.addStack(); b.spacing = 8; b.size = new Size(0, 32);
+  [['mic.fill', '말로 추가', voiceUrl(), true], ['waveform', 'Claude와 대화', TALK, false]].forEach(([ic, name, url, main]) => {
+    const x = b.addStack(); x.centerAlignContent(); x.cornerRadius = 11; x.url = url; x.size = new Size(0, 32);
+    x.backgroundColor = main ? new Color('#0071e3') : C('#f2f2f7', '#2c2c2e');
+    const col = main ? Color.white() : INK; x.addSpacer(); icon(x, ic, 13, col); x.addSpacer(5);
+    text(x, name, Font.semiboldSystemFont(13), col); x.addSpacer();
+  });
+}
+// 작은 위젯을 마이크 버튼 하나로 쓰기: 위젯 편집 → Parameter 에 「음성」
+function micWidget() {
+  const w = new ListWidget(); w.backgroundColor = new Color('#0071e3'); w.url = voiceUrl();
+  w.addSpacer(); const r = w.addStack(); r.addSpacer(); icon(r, 'mic.fill', 44, Color.white()); r.addSpacer();
+  w.addSpacer(10); const t = w.addStack(); t.addSpacer(); text(t, '말로 추가', Font.semiboldSystemFont(16), Color.white()); t.addSpacer(); w.addSpacer(); return w;
+}
 function draw(list, err, fam) {
   const open = list.items.filter(x => !x.done), all = open, gone = list.doneToday || 0, n = list.counts || {};   // 끝낸 일은 목록에서 바로 사라진다
   if (/^accessory/.test(fam)) return lock(open, gone, open.length + gone, fam);
   const w = base(), d = new Date(list.today + 'T00:00:00'), day = `${d.getMonth() + 1}/${d.getDate()} ${'일월화수목금토'[d.getDay()]}`;
-  w.setPadding(13, 14, 11, 14);
+  w.setPadding(12, 14, 11, 14);
   if (fam === 'small') {                                             // 남은 개수 + 다음 할 일 하나(바로 체크)
     head(w, list, '', '오늘', ''); w.addSpacer(2);
     text(w, String(open.length), Font.boldSystemFont(40), INK); w.addSpacer();
     if (open.length) row(w, open[0], list.today, true); else text(w, gone ? '모두 끝냈어요' : '할 일이 없어요', Font.systemFont(14), SUB);
     text(w, n.tmr ? `내일 ${n.tmr}개` : ' ', Font.systemFont(12), SUB); return w;
   }
-  const big = fam !== 'medium', rows = fam === 'large' ? 8 : fam === 'medium' ? 4 : 14, more = open.length - rows;
+  const big = fam !== 'medium', rows = fam === 'large' ? 7 : fam === 'medium' ? 3 : 13, more = open.length - rows;
   if (big && list.counts) {                                          // 앱처럼 칸 4개: 누르면 그 목록이 열림
     const g = w.addStack(); g.spacing = 7;
     [['오늘', open.length, 'today'], ['내일', n.tmr, 'tmr'], ['이번 주', n.week, 'week'], ['지난 일', n.late, 'late']].forEach(([name, v, id], i) => {
@@ -89,10 +115,10 @@ function draw(list, err, fam) {
     w.addSpacer(9);
   }
   head(w, list, err, `오늘 ${day}`, gone ? `${gone}개 완료` : ''); w.addSpacer(2);
-  if (!all.length) { w.addSpacer(); text(w, gone ? '오늘 할 일을 모두 끝냈어요' : '오늘 할 일이 없어요', Font.systemFont(14), SUB); w.addSpacer(); return w; }
+  if (!all.length) { w.addSpacer(); text(w, gone ? '오늘 할 일을 모두 끝냈어요' : '오늘 할 일이 없어요', Font.systemFont(14), SUB); w.addSpacer(); bar(w); return w; }
   all.slice(0, rows).forEach(x => row(w, x, list.today, false));
   if (big && more > 0) text(w, `${more}개 더 있어요`, Font.systemFont(12), SUB);
-  w.addSpacer(); return w;
+  w.addSpacer(); bar(w); return w;
 }
 function icon(st, name, size, color) { const s = SFSymbol.named(name); s.applyFont(Font.systemFont(size)); const i = st.addImage(s.image); i.imageSize = new Size(size, size); i.tintColor = color; return i; }
 function row(w, x, today, small) {
@@ -100,6 +126,7 @@ function row(w, x, today, small) {
   const c = r.addStack(); c.centerAlignContent(); c.size = new Size(30, 25);           // 동그라미 둘레까지 눌리게 넓게
   icon(c, x.done ? 'checkmark.circle.fill' : 'circle', 18, x.done ? BLUE : SUB); c.addSpacer();
   if (c.setAction) c.setAction(`${x.title} ${x.done ? '완료 취소' : '완료'}`, { id: `done|${x.done ? 0 : 1}|${x.k}` });
+  if (x.star) { icon(r, 'star.fill', 11, C('#f08c00', '#ffb340')); r.addSpacer(4); }   // 말로 추가했고 아직 확인 안 한 일
   const t = r.addText((x.depth && !small ? '└ ' : '') + x.title);
   t.font = Font.systemFont(14); t.textColor = x.done ? SUB : INK; t.lineLimit = 1; if (x.done) t.textOpacity = 0.6;
   r.addSpacer();
@@ -135,6 +162,21 @@ async function build(fam, act) {
   return w;
 }
 
+// 앱에서: 받아쓰기 → 서버(메모) → Claude가 정리. 인터넷이 없으면 담아 뒀다가 다음에 보낸다
+async function speak() {
+  for (;;) {
+    let said = ''; try { said = String(await Dictation.start('ko-KR') || '').trim(); } catch (e) { said = ''; }
+    if (!said) return;
+    write(SAID, read(SAID, []).concat([said]));
+    let msg; try { const r = await sendSaid();
+      msg = r && r.fired ? 'Claude가 정리하고 있어요. 1~3분 뒤 별표와 함께 체크리스트에 나타나요.' : '저장했어요. ' + (r && r.needToken ? '바로 정리하려면 앱 설정에서 「지금 브리핑 연결」이 필요해요.' : '늦어도 내일 아침에는 정리돼요.'); }
+    catch (e) { msg = /올바르지 않/.test(e.message) ? '비밀번호가 바뀌었어요. 이 스크립트를 다시 실행해 넣어 주세요. 말한 내용은 담아 뒀어요.'
+      : /알 수 없는 fn/.test(e.message) ? '서버 코드를 새 버전으로 배포해 주세요. 말한 내용은 담아 뒀어요.' : '지금은 보내지 못해서 담아 뒀어요. 연결되면 자동으로 보내요.'; }
+    const a = new Alert(); a.title = `“${said.length > 90 ? said.slice(0, 90) + '…' : said}”`; a.message = msg; a.addAction('더 말하기'); a.addAction('앱에서 보기'); a.addCancelAction('닫기');
+    const i = await a.presentAlert(); if (i === 1) Safari.open(APP); if (i !== 0) return;
+  }
+}
+
 async function askKey() {
   for (;;) {
     const a = new Alert(); a.title = '앱 비밀번호'; a.message = '브리핑 앱에 넣는 비밀번호예요. 이 아이폰의 키체인에만 저장해요.';
@@ -151,15 +193,19 @@ async function askKey() {
 }
 
 if (config.runsInWidget) {
-  let w; try { w = await build(config.widgetFamily || 'medium', args.widgetAction); } catch (e) { w = message('위젯 오류', String(e.message || e)); }
+  const mic = /^(음성|voice)$/i.test(String(args.widgetParameter || '').trim()) && config.widgetFamily === 'small';
+  let w; try { w = mic ? micWidget() : await build(config.widgetFamily || 'medium', args.widgetAction); } catch (e) { w = message('위젯 오류', String(e.message || e)); }
   Script.setWidget(w);
 } else if (Keychain.contains(KEY) || await askKey()) {
+  if ((args.queryParameters || {}).voice) await speak(); else {
   const a = new Alert(); a.title = '금일 체크리스트 위젯'; a.message = '연결됐어요. 홈 화면에 Scriptable 위젯을 추가하고 이 스크립트를 골라 주세요.';
-  ['중간 크기 미리보기', '큰 크기 미리보기', '브리핑 앱 열기', '비밀번호 다시 넣기'].forEach(x => a.addAction(x)); a.addCancelAction('닫기');
+  ['말로 추가', '중간 크기 미리보기', '큰 크기 미리보기', '브리핑 앱 열기', '비밀번호 다시 넣기'].forEach(x => a.addAction(x)); a.addCancelAction('닫기');
   const i = await a.presentSheet();
-  if (i === 0) await (await build('medium')).presentMedium();
-  if (i === 1) await (await build('large')).presentLarge();
-  if (i === 2) Safari.open(APP);
-  if (i === 3) { Keychain.remove(KEY); await askKey(); }
+  if (i === 0) await speak();
+  if (i === 1) await (await build('medium')).presentMedium();
+  if (i === 2) await (await build('large')).presentLarge();
+  if (i === 3) Safari.open(APP);
+  if (i === 4) { Keychain.remove(KEY); await askKey(); }
+  }
 }
 Script.complete();
