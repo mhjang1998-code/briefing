@@ -504,6 +504,11 @@ nav{background:color-mix(in srgb,var(--card) 95%,transparent);-webkit-backdrop-f
 .lcard.dl{padding:14px 16px;width:auto} .lcard.dl h3{margin:0 0 9px;font-size:15px} .dbar{font-size:14px;min-height:25px} .dbar .dl{font-weight:500} .dbar .dtrack{height:8px} .dbar b{font-size:15px}
 .card.vow.plain{background:var(--card);border:0;padding:12px 16px} .vow.plain .vh{color:var(--ink);font-size:15px;font-weight:700} .vow.plain li{font-size:15px;font-weight:500} .vow.plain li::marker{color:var(--sub);font-weight:600} .vow .edbtn{background:none}
 .dash .checklist:not([style]){background:none;border:0;padding:0} .edbtn .ic{width:17px;height:17px} .daside{margin-top:22px} .dash .checklist{margin-top:20px} .tdrow.nestover{outline-offset:-1px}
+/* 중요 목표: 목표 → 설명 → 그 안의 프로젝트 */
+.goal{padding:0 14px 6px} .goal>.prh{display:flex;align-items:center;gap:0;min-height:52px} .goal>.glist:not(:empty){border-top:1px solid var(--line)} .goal>.glist>.proj:first-child{border-top:0} .goal>.prh .pn{font-size:18px;font-weight:700} .goal.open>.prh .pchev .ic{transform:rotate(90deg)} .goal.lph{opacity:.35}
+.gdesc{display:block;width:100%;border:0;background:none;color:var(--sub);text-align:left;font-size:15px;line-height:1.5;padding:0 6px 12px 20px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text} .gdesc.none{color:var(--faint)}
+.gdin{display:block;width:calc(100% - 20px);margin:0 0 12px 20px;font-size:16px;line-height:1.5;min-height:84px;resize:vertical} .glist{min-height:14px} .goal>.glist>.inproj{margin-left:0} .goal .gempty{padding:10px 0 12px 20px;font-size:14px;color:var(--sub);border-top:1px solid var(--line)}
+.glist.gover{outline:2px dashed var(--accent);outline-offset:2px;border-radius:12px} .gpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px} .gpick button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:15px;min-height:40px} .gpick button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 /* 프로젝트 관리 */
 .lcard.proj{padding:0 14px;border-top:0} .proj .prh{display:flex;align-items:center;gap:0;min-height:50px} .prh .pchev{border:0;background:none;color:var(--faint);width:26px;height:44px;padding:0;margin-left:-6px;display:grid;place-items:center;flex:none} .prh .pchev .ic{width:15px;height:15px;transition:transform .15s} .proj.open>.prh .pchev .ic{transform:rotate(90deg)} .prh .pn{border:0;background:none;color:var(--ink);text-align:left;padding:9px 0;font-size:16px;font-weight:600;letter-spacing:-.01em;min-width:0;cursor:text;line-height:1.3} .prh .pgap{flex:1 1 20px;min-width:20px;align-self:stretch;border:0;background:none;color:var(--sub);font-size:15px;text-align:left;padding:0 0 0 8px;font-variant-numeric:tabular-nums} .prh .prin{flex:1;font-weight:600}
 .inproj{border-top:1px solid var(--line);margin-left:20px} .inproj .prh{min-height:44px} .inproj .prh .pn{font-size:15px} .pkids{margin-top:4px} .proj.nestover{outline:2px dashed var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 7%,var(--card))}
@@ -661,7 +666,7 @@ document.addEventListener('pointerdown', e => {
     let off=0; if (box.dataset.lkind==='cards'){ box.classList.add('cardsdrag'); window.scrollBy(0, el.getBoundingClientRect().top - e.clientY + 14); off = el.getBoundingClientRect().top + 14 - e.clientY; }
     const r=el.getBoundingClientRect();
     const ghost=el.cloneNode(true); ghost.classList.add('lghost'); Object.assign(ghost.style,{width:r.width+'px',left:r.left+'px',top:r.top+'px'}); document.body.appendChild(ghost);
-    if (box.dataset.lkind==='cards' || box.dataset.lkind==='proj') Object.assign(ghost.style,{maxHeight:'52px',overflow:'hidden'});
+    if (['cards','proj','goal'].includes(box.dataset.lkind)) Object.assign(ghost.style,{maxHeight:'52px',overflow:'hidden'});
     el.classList.add('lph'); LD={el, box, ghost, off, dy:Math.min(e.clientY+off-r.top, 30)}; return; }
   const bg = e.target.closest && e.target.closest('.bgrip');
   if (bg){ e.preventDefault(); const el=bg.closest('.bucket'), r=el.getBoundingClientRect();
@@ -680,11 +685,14 @@ document.addEventListener('pointermove', e => {
       const emp=list.querySelector('.empty-b'); if (emp) emp.remove(); if (CK.row.nextSibling!==before || CK.row.parentNode!==list) list.insertBefore(CK.row, before||null); }
     edgeScroll(e, el); return; }
   if (LD){ e.preventDefault(); const Y=e.clientY+LD.off; LD.ghost.style.top=(Y-LD.dy)+'px';
+    if (LD.box.dataset.goal!==undefined){ const h=document.elementFromPoint(e.clientX, e.clientY), gb=h && h.closest('[data-goalbox]'), gl=gb && gb.querySelector(':scope > .glist');   // 다른 목표 위로 가면 그 목표 안으로
+      if (gl && gl!==LD.box){ LD.box.querySelectorAll('.nestover').forEach(b=>b.classList.remove('nestover')); LD.nest=null; gl.appendChild(LD.el); LD.box=gl; }
+      document.querySelectorAll('.glist.gover').forEach(x=>{ if (x!==LD.box) x.classList.remove('gover'); }); LD.box.classList.add('gover'); }
     if (LD.box.dataset.lkind==='today' || LD.box.dataset.lkind==='proj'){ const tg=[...LD.box.children].find(b=>{ if (b===LD.el || !b.dataset.litem) return false; const r=(LD.box.dataset.lkind==='proj'?b.querySelector('.prh'):b).getBoundingClientRect(); return Y>r.top+r.height*0.3 && Y<r.bottom-r.height*0.3; });
       LD.box.querySelectorAll('.nestover').forEach(b=>{ if (b!==tg) b.classList.remove('nestover'); }); LD.nest = tg || null;
       if (tg){ tg.classList.add('nestover'); edgeScroll(e, LD.el); return; } }
     const sib=[...LD.box.children].filter(x=>x.dataset.litem!=null && x!==LD.el && x.offsetParent!==null);
-    const isP=LD.box.dataset.lkind==='proj', before=sib.find(b=>{ const r=(isP?b.querySelector('.prh'):b).getBoundingClientRect(); return Y < r.top + r.height*(isP?0.3:0.5); }) || LD.box.querySelector(':scope > .more');   // 프로젝트는 키가 커서 제목 줄 기준
+    const isP=['proj','goal'].includes(LD.box.dataset.lkind), before=sib.find(b=>{ const r=(isP?b.querySelector('.prh'):b).getBoundingClientRect(); return Y < r.top + r.height*(isP?0.3:0.5); }) || LD.box.querySelector(':scope > .more');   // 프로젝트는 키가 커서 제목 줄 기준
     if (LD.el.nextSibling!==before) LD.box.insertBefore(LD.el, before||null);
     edgeScroll(e, LD.el); return; }
   if (CB){ e.preventDefault(); CB.ghost.style.top=(e.clientY-CB.dy)+'px';
@@ -706,7 +714,9 @@ document.addEventListener('pointerup', () => {
     if (box.dataset.lkind==='sched' || box.dataset.lkind==='todo'){ const L=layout(); L[box.dataset.lkind+'Order']=[...box.children].map(x=>x.dataset.litem).filter(Boolean); saveLayout(L); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
     if (box.dataset.lkind==='sub'){ const k=box.dataset.subk, ids=[...box.children].map(x=>x.dataset.litem).filter(Boolean), id=el.dataset.litem; // 보이는 것끼리만 순서를 바꾸고 나머지(완료 등)는 제자리
       subMut(k, list=>{ const find=a=>a.some(x=>x.id===id)?a:a.reduce((r,x)=>r||(x.kids&&find(x.kids)),null), a=find(list); if (!a) return; const m={}; a.forEach(x=>{ m[x.id]=x; }); const q=ids.filter(i=>m[i]).map(i=>m[i]); a.forEach((x,i)=>{ if (ids.includes(x.id)) a[i]=q.shift(); }); }); subRefresh(k); return; }
-    if (box.dataset.lkind==='proj'){ const L=layout(), id=el.dataset.litem; box.querySelectorAll('.nestover').forEach(b=>b.classList.remove('nestover'));
+    if (box.dataset.lkind==='goal'){ const L=layout(), o=[...box.children].map(x=>x.dataset.litem), m={}; (L.goals||[]).forEach(g=>{ m[g.id]=g; }); const q=o.map(i=>m[i]).filter(Boolean); L.goals=(L.goals||[]).map(g=>o.includes(g.id)?q.shift():g); projSave(L); return; }
+    if (box.dataset.lkind==='proj'){ const L=layout(), id=el.dataset.litem; box.querySelectorAll('.nestover').forEach(b=>b.classList.remove('nestover')); box.classList.remove('gover');
+      if (box.dataset.goal!==undefined && !LD_nest){ const p=(L.projects||[]).find(z=>z.id===id), gid=box.dataset.goal||null; if (p && projGoal(L,p)!==gid){ projToGoal(L, id, gid); toast(gid?'목표 안에 넣었어요':'목표에서 뺐어요'); } }
       if (LD_nest){ if (projInto(L, id, LD_nest.dataset.litem)){ S.projOpen=S.projOpen||{}; S.projOpen[LD_nest.dataset.litem]=true; projSaveOpen(); toast('프로젝트 안에 넣었어요'); } else toast('자기 안에는 넣을 수 없어요'); projSave(L); return; }
       const o=[...box.children].map(x=>x.dataset.litem), m={}; (L.projects||[]).forEach(p=>{ m[p.id]=p; }); const q=o.map(i=>m[i]).filter(Boolean); L.projects=(L.projects||[]).map(p=>o.includes(p.id)?q.shift():p); projSave(L); return; }
     if (box.dataset.lkind==='today'){ const L=layout(); ensureDay(L); const k=el.dataset.litem; box.querySelectorAll('.nestover').forEach(b=>b.classList.remove('nestover'));
@@ -1274,7 +1284,7 @@ function viewToday(){
   const n={today:tl.length, tmr:pn('tmr').list.length, week:pn('week').list.length, late:late.length, proj:(L.projects||[]).filter(p=>!p.done).length, all:checkItems().length};
   const tiles=`<div class="tiles">${TILES.filter(t=>!(side && t[0]==='proj')).map(([id,name,icn,c,on])=>`<button class="tile ${id===v?'on':''} ${id==='today'?'tdbox':''}" data-ckv="${id}" style="--c:${c};--on:${on}" aria-pressed="${id===v}"><span class="ti">${ic(icn,2.2)}</span><b>${n[id]}</b><span class="tn">${name}</span></button>`).join('')}</div>`;
   const head=(t,s,btn)=>`<div class="lh"><h2>${t}</h2><span>${s||''}</span>${btn||''}</div>`, card=h=>`<div class="lcard">${h}</div>`, none=t=>`<div class="tdempty">${t}</div>`;
-  const projs=()=>head('프로젝트','','<button class="lhb" id="proj-add">새 프로젝트</button>')+projBox(L);
+  const projs=()=>head('중요 목표','','<button class="lhb" id="goal-add">새 목표</button>')+projBox(L);
   let body='';
   if (v==='today') body=head('오늘', dn?`<button class="dnb" id="done-open">${dn}개 완료${ic('next',2.2)}</button>`:'', (L.day.manual?'<button class="lhb" id="td-auto" title="고정 → 오늘 → 나머지 순서로 되돌리기">자동 순서</button>':'')+'<button class="lhb" id="td-pick">가져오기</button>')+todayBox(L);
   else if (v==='tmr') body=head('내일', md(addDays(d.today,1)))+card((periodRows(P,'tmr')||none('내일 할 일이 없어요'))+tdAddBox(addDays(d.today,1)));
@@ -1347,7 +1357,27 @@ function t3Pick(slot){
 // 프로젝트 관리(고정 업무): PC는 오른쪽에 늘 떠 있고, 폰은 「프로젝트」 칸을 누르면 나온다. 펼침 상태는 이 기기에 기억
 // 프로젝트 안의 프로젝트: p.parent = 상위 id (상위가 끝났거나 지워지면 바깥으로 나온다)
 function projParent(p){ const ps=layout().projects||[]; if (!p.parent || p.parent===p.id) return null; const q=ps.find(z=>z.id===p.parent && !z.done); return q?q.id:null; }
-function projInto(L, id, pid){ const ps=L.projects||[], p=ps.find(z=>z.id===id); if (!p) return false; if (!pid){ delete p.parent; return true; }
+// 중요 목표: L.goals=[{id,name,desc,done}], 프로젝트의 p.goal = 목표 id (안쪽 프로젝트는 맨 위 프로젝트의 목표를 따른다)
+function projGoal(L, p){ const ps=L.projects||[]; let q=p, n=0; while (q.parent && n++<20){ const z=ps.find(y=>y.id===q.parent); if (!z) break; q=z; } const g=(L.goals||[]).find(z=>z.id===q.goal && !z.done); return g?g.id:null; }
+function projToGoal(L, id, gid){ const p=(L.projects||[]).find(z=>z.id===id); if (!p) return; delete p.parent; if (gid) p.goal=gid; else delete p.goal; }
+function goalSheet(id){ const L=layout(), g=(L.goals||[]).find(z=>z.id===id), tops=(L.projects||[]).filter(p=>!p.done && !projParent(p));
+  S.gPick=new Set(g?tops.filter(p=>projGoal(L,p)===g.id).map(p=>p.id):[]);
+  openSheet(`<h3>${g?'목표 고치기':'새 중요 목표'}</h3><input id="g-name" maxlength="60" placeholder="목표 (예: 영어 실력 올리기)" value="${g?esc(g.name):''}" style="width:100%">
+    <textarea id="g-desc" maxlength="600" placeholder="설명: 왜 중요한지, 어디까지 갈 건지" style="width:100%;margin-top:8px;min-height:96px">${g?esc(g.desc||''):''}</textarea>
+    ${tops.length?`<div class="faint" style="margin-top:12px">이 목표 안에 넣을 프로젝트</div><div class="gpick">${tops.map(p=>`<button data-gpick="${esc(p.id)}" class="${S.gPick.has(p.id)?'on':''}" aria-pressed="${S.gPick.has(p.id)}">${esc(p.name)}</button>`).join('')}</div>`:''}
+    <div class="form-row"><button class="btn ghost" id="m-cancel">취소</button><button class="btn" id="g-save" data-gid="${g?esc(g.id):''}">저장</button></div>`);
+  if (!g) setTimeout(()=>{ const i=$('#g-name'); if (i) i.focus(); },50); }
+function goalMenu(id){ const g=(layout().goals||[]).find(z=>z.id===id); if (!g) return; const b=(attr,i,t,c)=>`<button ${attr} class="${c||''}">${ic(i)}<span>${t}</span></button>`;
+  openSheet(`<h3>${esc(g.name)}</h3><div class="mlist">${b(`data-goaledit="${esc(id)}"`,'edit','이름·설명·프로젝트 고치기')}${b(`data-goalnew="${esc(id)}"`,'folder','안에 새 프로젝트 만들기')}${b(`data-goaldone="${esc(id)}"`,'check','목표 이뤘어요')}</div>
+    <div class="mlist">${b(`data-goaldel="${esc(id)}"`,'trash','삭제','del')}</div><div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); }
+function goalPickSheet(pid){ const L=layout(), p=(L.projects||[]).find(z=>z.id===pid); if (!p) return; const cur=projGoal(L,p);
+  openSheet(`<h3>${esc(p.name)}</h3><div class="faint" style="margin:-4px 0 10px">어느 목표 안에 넣을까요?</div><div class="mlist">${(L.goals||[]).filter(g=>!g.done).map(g=>`<button data-pgoal="${esc(pid)}|${esc(g.id)}">${ic('flag')}<span>${esc(g.name)}</span>${g.id===cur?'<em>✓</em>':''}</button>`).join('')}<button id="goal-add">${ic('plus')}<span>새 목표 만들기</span></button></div>
+    ${cur?`<div class="mlist"><button data-pgoal="${esc(pid)}|">${ic('up')}<span>목표에서 빼기</span></button></div>`:''}<div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); }
+function goalSaveEdit(inp){ const d=inp.dataset, isN=!!d.gin, id=d.gin||d.gdin, v=inp.value.trim(); delete d.gin; delete d.gdin; const L=layout(), g=(L.goals||[]).find(z=>z.id===id), key=isN?'name':'desc';
+  if (!g || (isN && !v) || v===(g[key]||'')){ const y=window.scrollY; render(); window.scrollTo(0,y); return; } g[key]=v; projSave(L); toast('저장했어요'); }
+function projNew(v, extra){ const L=layout(), id='p'+Date.now().toString(36); (L.projects=L.projects||[]).push(Object.assign({id, name:v.slice(0,60), done:false}, extra)); S.projOpen=S.projOpen||{}; S.projOpen[id]=true; if (extra && extra.goal) S.projOpen[extra.goal]=true; S.projAdd=id; projSave(L);
+  setTimeout(()=>{ const i=document.querySelector(`.subnew[data-subnew="p:${id}"]`); if (i) i.focus(); },50); }
+function projInto(L, id, pid){ const ps=L.projects||[], p=ps.find(z=>z.id===id); if (!p) return false; if (!pid){ const g=projGoal(L,p); projToGoal(L, id, g); return true; }
   let q=pid, n=0; while (q && n++<20){ if (q===id) return false; const z=ps.find(y=>y.id===q); q=z && z.parent; } p.parent=pid; return true; }
 function projRename(id, v){ v=(v||'').trim().slice(0,60); const L=layout(), p=(L.projects||[]).find(z=>z.id===id); if (!p || !v || v===p.name) return false;
   (L.tagDefs||[]).filter(t=>(p.tags||[]).includes(t.id) && t.name===p.name.slice(0,14)).forEach(t=>{ t.name=v.slice(0,14); });   // 프로젝트와 같은 이름의 연결 태그도 함께
@@ -1360,6 +1390,7 @@ const projSaveOpen = () => { try { localStorage.setItem('proj_open', JSON.string
 function projBox(L){
   const ps=L.projects||[], act=ps.filter(p=>!p.done), done=ps.filter(p=>p.done);
   const inside=id=>act.filter(z=>projParent(z)===id), leftOf=(p,d)=>subsOf('p:'+p.id).filter(x=>!x.done).length+projLinked(p).length+(d<4?inside(p.id).reduce((a,z)=>a+leftOf(z,d+1),0):0);
+  const G=(L.goals||[]).filter(g=>!g.done), Gd=(L.goals||[]).filter(g=>g.done);
   const one=(p,depth,sibs)=>{ const kidsP=depth<4?inside(p.id):[], k='p:'+p.id, subs=subsOf(k), todo=subs.filter(x=>!x.done), open=(S.projOpen||{})[p.id]!==false, linked=projLinked(p), left=todo.length+linked.length, sum=leftOf(p,depth);
     const tg=(p.tags||[]).map(id=>tagDefs().find(t=>t.id===id)).filter(t=>t && t.name!==p.name.slice(0,14)).map(t=>t.name);
     return `<div class="${depth?'':'lcard '}proj ${depth?'inproj':''} ${open?'open':''}" id="proj-${esc(p.id)}" data-litem="${esc(p.id)}"><div class="prh"><button class="pchev" data-projtog="${esc(p.id)}" aria-expanded="${open}" aria-label="${esc(p.name)} 접기·펴기">${ic('next',2.4)}</button><button class="pn" data-prname="${esc(p.id)}" title="눌러서 이름 고치기">${esc(p.name)}</button><button class="pgap" data-projtog="${esc(p.id)}" tabindex="-1" aria-hidden="true">${sum||''}</button>
@@ -1367,7 +1398,14 @@ function projBox(L){
       ${open?`<div class="psubs">${tg.length?`<button class="ptag" data-projtag="${esc(p.id)}">태그 ${esc(tg.join(', '))}</button>`:''}${linked.map(x=>tdRow(itemByKey(x.k), {proj:1})).join('')}${subRows(k,todo,0)}
         ${S.projAdd===p.id?`<input class="subnew" data-subnew="${esc(k)}" data-projaddin="${esc(p.id)}" placeholder="할 일 (Enter로 추가)" maxlength="80" enterkeyhint="done">`:left||kidsP.length?'':'<div class="tdempty">＋ 를 눌러 할 일을 적어 두세요</div>'}
         ${kidsP.length?`<div class="pkids" data-lkind="proj">${kidsP.map(z=>one(z,depth+1,kidsP.length)).join('')}</div>`:''}</div>`:''}</div>`; };
-  return `<div class="plist"><div data-lkind="proj">${inside(null).map((z,i,a)=>one(z,0,a.length)).join('')}</div>${act.length?'':'<div class="lcard"><div class="tdempty">머신러닝, 구매 업무처럼 계속 챙길 일을 만들어 두세요</div></div>'}
+  const tops=inside(null), of=id=>tops.filter(p=>projGoal(L,p)===id), rest=of(null), list=(ps,id,depth)=>`<div class="glist" data-lkind="proj" data-goal="${esc(id)}">${ps.map(z=>one(z,depth,G.length?2:ps.length)).join('')}</div>`;
+  const goal=g=>{ const ps=of(g.id), open=(S.projOpen||{})[g.id]!==false, n=ps.reduce((a,p)=>a+leftOf(p,1),0);
+    return `<section class="lcard goal ${open?'open':''}" id="goal-${esc(g.id)}" data-litem="${esc(g.id)}" data-goalbox><div class="prh"><button class="pchev" data-projtog="${esc(g.id)}" aria-expanded="${open}" aria-label="${esc(g.name)} 접기·펴기">${ic('next',2.4)}</button><button class="pn" data-gname="${esc(g.id)}" title="눌러서 이름 고치기">${esc(g.name)}</button><button class="pgap" data-projtog="${esc(g.id)}" tabindex="-1" aria-hidden="true">${n||''}</button>
+        <button class="tdm" data-goalnew="${esc(g.id)}" title="안에 새 프로젝트" aria-label="${esc(g.name)}에 새 프로젝트">${ic('plus')}</button><button class="tdm" data-goalmenu="${esc(g.id)}" title="더 보기" aria-label="${esc(g.name)} 메뉴">${ic('more')}</button>${G.length>1?`<span class="lgrip" title="끌어서 목표 순서 바꾸기">${ic('grip')}</span>`:'<span class="gsp"></span>'}</div>
+      ${open?`<button class="gdesc ${g.desc?'':'none'}" data-gdesc="${esc(g.id)}" title="눌러서 설명 고치기">${g.desc?esc(g.desc):'설명 적기'}</button>${ps.length?'':'<div class="gempty">＋ 로 프로젝트를 만들거나, 아래 프로젝트를 끌어다 놓으세요</div>'}${list(ps,g.id,1)}`:''}</section>`; };
+  return `<div class="plist">${G.length?`<div data-lkind="goal">${G.map(goal).join('')}</div>`:'<div class="lcard"><div class="tdempty">중요한 목표를 만들고, 그 아래에 설명과 프로젝트를 넣어 두세요</div></div>'}
+    <div data-goalbox><div class="lh"><h2>${G.length?'목표에 안 넣은 프로젝트':'프로젝트'}</h2><span class="sp"></span><button class="lhb" id="proj-add">새 프로젝트</button></div>${list(rest,'',0)}${act.length&&!rest.length?'<div class="tdempty" style="padding:0 4px 8px">모두 목표 안에 있어요</div>':''}${act.length?'':'<div class="lcard"><div class="tdempty">머신러닝, 구매 업무처럼 계속 챙길 일을 만들어 두세요</div></div>'}</div>
+    ${Gd.length?`<details class="pdone" style="margin:0 4px"><summary>이룬 목표 ${Gd.length}개</summary>${Gd.map(g=>`<div class="pdrow"><span>${esc(g.name)}</span><span class="sp"></span><button class="tbtn" data-goalundo="${esc(g.id)}">되돌리기</button><button class="tbtn" data-goaldel="${esc(g.id)}">삭제</button></div>`).join('')}</details>`:''}
     ${done.length?`<details class="pdone" style="margin:0 4px"><summary>끝난 프로젝트 ${done.length}개</summary>${done.map(p=>`<div class="pdrow"><span>${esc(p.name)}</span><span class="sp"></span><button class="tbtn" data-projundo="${esc(p.id)}">되돌리기</button><button class="tbtn" data-projdel="${esc(p.id)}">삭제</button></div>`).join('')}</details>`:''}</div>`;
 }
 // 프로젝트에 연결한 태그가 달린 체크리스트 작업(마감순). 어느 칸에 있는지도 표시
@@ -1388,7 +1426,7 @@ function projTagSheet(id){
 function projMenu(id){
   const p=(layout().projects||[]).find(x=>x.id===id); if (!p) return;
   const b=(attr,i,t,c)=>`<button ${attr} class="${c||''}">${ic(i)}<span>${t}</span></button>`;
-  openSheet(`<h3>${esc(p.name)}</h3><div class="mlist">${b(`data-projren="${esc(id)}"`,'edit','이름 바꾸기')}${b(`data-printosheet="${esc(id)}"`,'into',projParent(p)?'다른 프로젝트로 옮기기 · 빼기':'다른 프로젝트 안에 넣기')}${b(`data-prnew="${esc(id)}"`,'folder','안에 새 프로젝트 만들기')}${b(`data-projtag="${esc(id)}"`,'flag','작업 태그 연결')}${b(`data-projdone="${esc(id)}"`,'check','프로젝트 끝내기')}</div>
+  openSheet(`<h3>${esc(p.name)}</h3><div class="mlist">${b(`data-projren="${esc(id)}"`,'edit','이름 바꾸기')}${b(`data-printosheet="${esc(id)}"`,'into',projParent(p)?'다른 프로젝트로 옮기기 · 빼기':'다른 프로젝트 안에 넣기')}${b(`data-pgoalsheet="${esc(id)}"`,'flag','중요 목표에 넣기')}${b(`data-prnew="${esc(id)}"`,'folder','안에 새 프로젝트 만들기')}${b(`data-projtag="${esc(id)}"`,'into','작업 태그 연결')}${b(`data-projdone="${esc(id)}"`,'check','프로젝트 끝내기')}</div>
     <div class="mlist">${b(`data-projdel="${esc(id)}"`,'trash','삭제','del')}</div><div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`);
 }
 function projSave(L){ keepLayout(L); const y=window.scrollY; render(); window.scrollTo(0,y); saveLayout(L); }
@@ -2310,9 +2348,23 @@ document.addEventListener('click', async e => {
   if (ds.t3pick){ const i=ds.t3pick.indexOf('|'), slot=+ds.t3pick.slice(0,i), k=ds.t3pick.slice(i+1), L=layout(), tt=(L.top3||[]).concat([null,null,null]).slice(0,3);
     for (let n=0;n<3;n++) if (tt[n]===k) tt[n]=null; tt[slot]=k; L.top3=tt; closeSheet(); projSave(L); return; }
   if (ds.t3clear!==undefined){ const L=layout(), tt=(L.top3||[]).concat([null,null,null]).slice(0,3); tt[+ds.t3clear]=null; L.top3=tt; projSave(L); return; }
-  if (t.id==='proj-add'){ const v=(prompt('프로젝트 이름 (예: 머신러닝, 구매 업무)')||'').trim(); if (!v) return; const L=layout(), id='p'+Date.now().toString(36);
-    (L.projects=L.projects||[]).push({id, name:v.slice(0,60), done:false}); S.projOpen=S.projOpen||{}; S.projOpen[id]=true; S.projAdd=id; projSave(L);
-    setTimeout(()=>{ const i=document.querySelector(`.subnew[data-subnew="p:${id}"]`); if (i) i.focus(); },50); return; }
+  if (t.id==='proj-add'){ const v=(prompt('프로젝트 이름 (예: 머신러닝, 구매 업무)')||'').trim(); if (v) projNew(v); return; }
+  if (t.id==='goal-add'){ goalSheet(); return; }
+  if (ds.gpick){ const on=!S.gPick.has(ds.gpick); S.gPick[on?'add':'delete'](ds.gpick); t.classList.toggle('on',on); t.setAttribute('aria-pressed',on); return; }
+  if (t.id==='g-save'){ const v=$('#g-name').value.trim(), desc=$('#g-desc').value.trim(); if (!v) return toast('목표 이름을 적어 주세요'); const L=layout(); let g=(L.goals||[]).find(z=>z.id===ds.gid);
+    if (!g){ g={id:'o'+Date.now().toString(36), done:false}; (L.goals=L.goals||[]).push(g); } g.name=v.slice(0,60); g.desc=desc.slice(0,600);
+    (L.projects||[]).filter(p=>!p.done && !projParent(p)).forEach(p=>{ const cur=projGoal(L,p); if (S.gPick.has(p.id)){ if (cur!==g.id) projToGoal(L, p.id, g.id); } else if (cur===g.id) projToGoal(L, p.id, null); });
+    S.projOpen=S.projOpen||{}; S.projOpen[g.id]=true; closeSheet(); projSave(L); toast('저장했어요'); return; }
+  if (ds.goalmenu){ goalMenu(ds.goalmenu); return; }
+  if (ds.goaledit){ goalSheet(ds.goaledit); return; }
+  if (ds.goalnew){ const v=(prompt('목표 안에 만들 프로젝트 이름')||'').trim(); if (!v) return; closeSheet(); projNew(v, {goal:ds.goalnew}); return; }
+  if (ds.goaldone||ds.goalundo){ const L=layout(), g=(L.goals||[]).find(z=>z.id===(ds.goaldone||ds.goalundo)); if (!g) return; g.done=!!ds.goaldone; closeSheet(); projSave(L); toast(g.done?'이룬 목표로 옮겼어요':'되돌렸어요'); return; }
+  if (ds.goaldel){ const g=(layout().goals||[]).find(z=>z.id===ds.goaldel); if (!g || !confirm(`「${g.name}」 목표를 지울까요? 안의 프로젝트는 지워지지 않고 아래로 나와요.`)) return;
+    const L=layout(); L.goals=L.goals.filter(z=>z.id!==g.id); (L.projects||[]).forEach(p=>{ if (p.goal===g.id) delete p.goal; }); closeSheet(); projSave(L); return; }
+  if (ds.pgoalsheet){ goalPickSheet(ds.pgoalsheet); return; }
+  if (ds.pgoal!==undefined){ const i=ds.pgoal.indexOf('|'), gid=ds.pgoal.slice(i+1), L=layout(); projToGoal(L, ds.pgoal.slice(0,i), gid||null); if (gid){ S.projOpen=S.projOpen||{}; S.projOpen[gid]=true; projSaveOpen(); } closeSheet(); projSave(L); toast(gid?'목표 안에 넣었어요':'목표에서 뺐어요'); return; }
+  if (ds.gname||ds.gdesc){ const isN=!!ds.gname, g=(layout().goals||[]).find(z=>z.id===(ds.gname||ds.gdesc)); if (!g) return; const inp=document.createElement(isN?'input':'textarea'); inp.className=isN?'tdin prin':'gdin'; inp.value=isN?g.name:(g.desc||''); inp.maxLength=isN?60:600; if (isN) inp.enterKeyHint='done'; else inp.placeholder='왜 중요한지, 어디까지 갈 건지';
+    inp.dataset[isN?'gin':'gdin']=g.id; t.replaceWith(inp); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); return; }
   if (ds.projtog){ S.projOpen=S.projOpen||{}; S.projOpen[ds.projtog]=(S.projOpen[ds.projtog]===false); projSaveOpen(); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if (ds.projopen){ S.projOpen=S.projOpen||{}; S.projOpen[ds.projopen]=true; S.tab='today'; S.ckv='proj'; render(); const el=document.getElementById('proj-'+ds.projopen); if (el) el.scrollIntoView({block:'center', behavior:'smooth'}); return; }
   if (ds.projadd){ const id=ds.projadd; S.projAdd = S.projAdd===id ? null : id; S.projOpen=S.projOpen||{}; S.projOpen[id]=true; const y=window.scrollY; render(); window.scrollTo(0,y);
@@ -2330,6 +2382,7 @@ document.addEventListener('click', async e => {
   if (ds.projdone){ const L=layout(), p=(L.projects||[]).find(x=>x.id===ds.projdone); if (!p) return; p.done=true; L.top3=(L.top3||[]).map(k=>k==='p:'+p.id?null:k); closeSheet(); projSave(L); toast('✅ 끝난 프로젝트로 옮겼어요'); return; }
   if (ds.projundo){ const L=layout(), p=(L.projects||[]).find(x=>x.id===ds.projundo); if (p){ p.done=false; projSave(L); } return; }
   if (ds.projdel){ const L=layout(), p=(L.projects||[]).find(x=>x.id===ds.projdel); if (!p || !confirm(`「${p.name}」를 지울까요? 소목표도 함께 지워져요.`)) return;
+    { const g=projGoal(L,p); L.projects.forEach(z=>{ if (z.parent===p.id && !p.parent && g) z.goal=g; if (z.parent===p.id){ if (p.parent) z.parent=p.parent; else delete z.parent; } }); }
     L.projects=L.projects.filter(x=>x.id!==p.id); if (L.subs) delete L.subs['p:'+p.id]; L.top3=(L.top3||[]).map(k=>k==='p:'+p.id?null:k); closeSheet(); projSave(L); return; }
   if (t.id==='subs-toggle'){ e.preventDefault(); const L=layout(); L.subsOff=!L.subsOff; keepLayout(L); const y=window.scrollY; render(); window.scrollTo(0,y); saveLayout(L); toast(L.subsOff?'📌 소목표 숨김':'📌 소목표 보이기'); return; }
   if (ds.subtog){ S.subOpen=S.subOpen||{}; S.subOpen[ds.subtog]=!S.subOpen[ds.subtog]; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
@@ -2649,11 +2702,13 @@ document.addEventListener('keydown', e => { const d=e.target.dataset||{}; if (e.
   if (e.key==='Enter' && e.target.id==='td-new'){ e.preventDefault(); tdAdd(e.target); return; }
   if (d.tdin && e.key==='Enter'){ e.preventDefault(); tdSaveEdit(e.target); return; }
   if (d.prin && e.key==='Enter'){ e.preventDefault(); prSaveEdit(e.target); return; }
+  if ((d.gin && e.key==='Enter') || (d.gdin && e.key==='Enter' && (e.ctrlKey||e.metaKey))){ e.preventDefault(); goalSaveEdit(e.target); return; }
+  if ((d.gin||d.gdin) && e.key==='Escape'){ delete d.gin; delete d.gdin; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if (d.prin && e.key==='Escape'){ delete d.prin; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if (d.stin && e.key==='Enter'){ e.preventDefault(); stSaveEdit(e.target); return; }
   if (d.stin && e.key==='Escape'){ delete d.stin; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if (d.tdin && e.key==='Escape'){ delete d.tdin; const y=window.scrollY; render(); window.scrollTo(0,y); } });
-document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.tdin) tdSaveEdit(e.target); if (e.target.dataset && e.target.dataset.stin) stSaveEdit(e.target); if (e.target.dataset && e.target.dataset.prin) prSaveEdit(e.target);
+document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.tdin) tdSaveEdit(e.target); if (e.target.dataset && e.target.dataset.stin) stSaveEdit(e.target); if (e.target.dataset && e.target.dataset.prin) prSaveEdit(e.target); if (e.target.dataset && (e.target.dataset.gin||e.target.dataset.gdin)) goalSaveEdit(e.target);
   const d=e.target.dataset; if (d && d.tdsubin && !e.target.value.trim()) setTimeout(()=>{ const ae=document.activeElement; if (S.tdSub===d.tdsubin && !(ae && ae.dataset && ae.dataset.tdsubin)){ S.tdSub=null; const y=window.scrollY; render(); window.scrollTo(0,y); } },200); });
 document.addEventListener('keydown', e => { if (e.key==='Escape' && e.target.dataset && e.target.dataset.tdsubin){ S.tdSub=null; const y=window.scrollY; render(); window.scrollTo(0,y); } });
 // 추가 칸을 누르면 날짜 고르기가 펼쳐진다
