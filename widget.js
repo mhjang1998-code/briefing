@@ -80,11 +80,11 @@ function head(w, list, err, label, value) {
 // 아래쪽 버튼 두 개: 말로 추가(Claude가 일정으로 정리) · Claude와 바로 음성 대화
 function bar(w) {
   const b = w.addStack(); b.spacing = 8; b.size = new Size(0, 32);
-  [['mic.fill', '말로 추가', voiceUrl(), true], ['waveform', 'Claude와 대화', TALK, false]].forEach(([ic, name, url, main]) => {
+  [['mic.fill', '', voiceUrl(), true], ['waveform', 'Claude와 대화', TALK, false]].forEach(([ic, name, url, main]) => {
     const x = b.addStack(); x.centerAlignContent(); x.cornerRadius = 11; x.url = url; x.size = new Size(0, 32);
     x.backgroundColor = main ? new Color('#0071e3') : C('#f2f2f7', '#2c2c2e');
-    const col = main ? Color.white() : INK; x.addSpacer(); icon(x, ic, 13, col); x.addSpacer(5);
-    text(x, name, Font.semiboldSystemFont(13), col); x.addSpacer();
+    const col = main ? Color.white() : INK; x.addSpacer(); icon(x, ic, name ? 13 : 16, col);
+    if (name) { x.addSpacer(5); text(x, name, Font.semiboldSystemFont(13), col); } x.addSpacer();
   });
 }
 // 세로 특대형(iOS 27 · 홈 화면 한 페이지): 위는 마이크, 아래는 체크리스트
@@ -94,7 +94,7 @@ function drawXL(w, list, err, open, gone, label) {
   w.setPadding(14, 16, 12, 16);
   const b = w.addStack(); b.spacing = 8; b.size = new Size(0, 54);
   const m = b.addStack(); m.centerAlignContent(); m.size = new Size(0, 54); m.cornerRadius = 17; m.backgroundColor = new Color('#0071e3'); m.url = voiceUrl();
-  m.addSpacer(); icon(m, 'mic.fill', 22, Color.white()); m.addSpacer(8); text(m, '말로 추가', Font.semiboldSystemFont(18), Color.white()); m.addSpacer();
+  m.addSpacer(); icon(m, 'mic.fill', 26, Color.white()); m.addSpacer();
   const t = b.addStack(); t.centerAlignContent(); t.size = new Size(64, 54); t.cornerRadius = 17; t.backgroundColor = C('#f2f2f7', '#2c2c2e'); t.url = TALK;   // Claude와 바로 음성 대화
   t.addSpacer(); icon(t, 'waveform', 22, BLUE); t.addSpacer();
   w.addSpacer(12); head(w, list, err, label, gone ? `${gone}개 완료` : ''); w.addSpacer(4);
@@ -108,7 +108,7 @@ function drawXL(w, list, err, open, gone, label) {
 function micWidget() {
   const w = new ListWidget(); w.backgroundColor = new Color('#0071e3'); w.url = voiceUrl();
   w.addSpacer(); const r = w.addStack(); r.addSpacer(); icon(r, 'mic.fill', 44, Color.white()); r.addSpacer();
-  w.addSpacer(10); const t = w.addStack(); t.addSpacer(); text(t, '말로 추가', Font.semiboldSystemFont(16), Color.white()); t.addSpacer(); w.addSpacer(); return w;
+  w.addSpacer(); return w;
 }
 function draw(list, err, fam) {
   const open = list.items.filter(x => !x.done), all = open, gone = list.doneToday || 0, n = list.counts || {};   // 끝낸 일은 목록에서 바로 사라진다
