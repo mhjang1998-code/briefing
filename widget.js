@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
-// icon-color: orange; icon-glyph: check-square;
+// icon-color: blue; icon-glyph: check-square;
 // 📅 금일 체크리스트 위젯 (Scriptable 1.8.5 이상 · iOS 17 이상)
 // 비밀번호는 이 코드에 적지 않아요. ▶ 로 한 번 실행하면 물어보고 이 아이폰의 키체인에만 저장해요.
 const API = 'https://script.google.com/macros/s/AKfycbwsuyHhqjNXSUV3cqhV5UGpHW_CPZaMVxw5dhRRvTHFGHKprbdnp5yylkgCxSy3xreqFA/exec';
@@ -12,7 +12,7 @@ const PEND = fm.joinPath(fm.documentsDirectory(), 'briefing_pending.json');     
 const read = (p, d) => { try { return fm.fileExists(p) ? JSON.parse(fm.readString(p)) : d; } catch (e) { return d; } };
 const write = (p, o) => fm.writeString(p, JSON.stringify(o));
 const C = (l, d) => Color.dynamic(new Color(l), new Color(d));
-const INK = C('#1c1c1e', '#f2f2f7'), SUB = C('#6b6b70', '#a1a1a6'), BG = C('#ffffff', '#1c1c1e'), ACC = C('#c2570c', '#fb923c'), RED = C('#c81e1e', '#ff7b72'), OK = C('#15803d', '#4ade80');
+const INK = C('#1c1c1e', '#f2f2f7'), SUB = C('#6b6b70', '#a1a1a6'), BG = C('#ffffff', '#1c1c1e'), RED = C('#c81e1e', '#ff7b72');
 
 async function api(fn, args) {
   const r = new Request(API);
@@ -55,34 +55,52 @@ function message(a, b) {
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const hm = ms => { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
-function draw(list, err, fam) {
-  const open = list.items.filter(x => !x.done), all = open.concat(list.items.filter(x => x.done));
-  const doneN = all.length - open.length, count = `${doneN}/${all.length}`;
-  if (/^accessory/.test(fam)) return lock(open, doneN, all.length, fam);
-  const w = base(), small = fam === 'small', rows = fam === 'large' ? 11 : fam === 'extraLargePortrait' ? 18 : 4;
-  w.setPadding(12, 12, 10, 12);
+const BLUE = C('#0071e3', '#4da3ff');
+const text = (st, s, font, color) => { const t = st.addText(s); t.font = font; t.textColor = color; t.lineLimit = 1; return t; };
+function head(w, list, err, label, value) {
   const h = w.addStack(); h.centerAlignContent(); h.size = new Size(0, 20);
-  const d = new Date(list.today + 'T00:00:00'), t = h.addText(small ? '오늘' : `오늘 ${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`);
-  t.font = Font.boldSystemFont(14); t.textColor = ACC; t.lineLimit = 1;
-  h.addSpacer();
-  if (err) { const e = h.addText(small ? '⚠︎ ' : `⚠︎ ${hm(list.at || Date.now())} 기준  `); e.font = Font.systemFont(11); e.textColor = SUB; e.lineLimit = 1; }
-  const more = Math.max(0, open.length - rows), n = h.addText(count + (more && !small ? ` · ${more}개 더` : '')); n.font = Font.semiboldSystemFont(13); n.textColor = INK; n.lineLimit = 1;
-  h.addSpacer(6);
-  const rf = h.addStack(); rf.size = new Size(22, 20); rf.centerAlignContent();
+  text(h, label, Font.boldSystemFont(15), BLUE); h.addSpacer();
+  if (err) text(h, `${hm(list.at || Date.now())} 기준  `, Font.systemFont(11), SUB);
+  if (value) text(h, value, Font.semiboldSystemFont(14), INK);
+  h.addSpacer(4);
+  const rf = h.addStack(); rf.size = new Size(26, 20); rf.centerAlignContent(); rf.addSpacer();
   icon(rf, 'arrow.clockwise', 12, SUB); if (rf.setAction) rf.setAction('새로고침', { id: 'refresh' });
-  w.addSpacer(2);
-  if (!all.length) { w.addSpacer(); const x = w.addText('오늘 할 일이 없어요'); x.font = Font.systemFont(13); x.textColor = SUB; w.addSpacer(); return w; }
-  all.slice(0, rows).forEach(x => row(w, x, list.today, small));
-  w.addSpacer();
-  return w;
+}
+function draw(list, err, fam) {
+  const open = list.items.filter(x => !x.done), all = open.concat(list.items.filter(x => x.done)), doneN = all.length - open.length, n = list.counts || {};
+  if (/^accessory/.test(fam)) return lock(open, doneN, all.length, fam);
+  const w = base(), d = new Date(list.today + 'T00:00:00'), day = `${d.getMonth() + 1}/${d.getDate()} ${'일월화수목금토'[d.getDay()]}`;
+  w.setPadding(13, 14, 11, 14);
+  if (fam === 'small') {                                             // 남은 개수 + 다음 할 일 하나(바로 체크)
+    head(w, list, '', '오늘', ''); w.addSpacer(2);
+    text(w, String(open.length), Font.boldSystemFont(40), INK); w.addSpacer();
+    if (open.length) row(w, open[0], list.today, true); else text(w, all.length ? '모두 끝냈어요' : '할 일이 없어요', Font.systemFont(14), SUB);
+    text(w, n.tmr ? `내일 ${n.tmr}개` : ' ', Font.systemFont(12), SUB); return w;
+  }
+  const big = fam !== 'medium', rows = fam === 'large' ? 8 : fam === 'medium' ? 4 : 14, more = open.length - rows;
+  if (big && list.counts) {                                          // 앱처럼 칸 4개: 누르면 그 목록이 열림
+    const g = w.addStack(); g.spacing = 7;
+    [['오늘', open.length, 'today'], ['내일', n.tmr, 'tmr'], ['이번 주', n.week, 'week'], ['지난 일', n.late, 'late']].forEach(([name, v, id], i) => {
+      const t = g.addStack(); t.layoutVertically(); t.cornerRadius = 13; t.setPadding(7, 9, 7, 4); t.url = `${APP}?go=${id}`;
+      t.backgroundColor = i ? C('#f2f2f7', '#2c2c2e') : new Color('#0071e3');
+      text(t, String(v || 0), Font.boldSystemFont(20), i ? (id === 'late' && v ? RED : INK) : Color.white());
+      const b = t.addStack(); text(b, name, Font.mediumSystemFont(11), i ? SUB : Color.white()); b.addSpacer();
+    });
+    w.addSpacer(9);
+  }
+  head(w, list, err, `오늘 ${day}`, all.length ? `${doneN}/${all.length}` : ''); w.addSpacer(2);
+  if (!all.length) { w.addSpacer(); text(w, '오늘 할 일이 없어요', Font.systemFont(14), SUB); w.addSpacer(); return w; }
+  all.slice(0, rows).forEach(x => row(w, x, list.today, false));
+  if (big && more > 0) text(w, `${more}개 더 있어요`, Font.systemFont(12), SUB);
+  w.addSpacer(); return w;
 }
 function icon(st, name, size, color) { const s = SFSymbol.named(name); s.applyFont(Font.systemFont(size)); const i = st.addImage(s.image); i.imageSize = new Size(size, size); i.tintColor = color; return i; }
 function row(w, x, today, small) {
   const r = w.addStack(); r.centerAlignContent(); r.size = new Size(0, 25);
   const c = r.addStack(); c.centerAlignContent(); c.size = new Size(30, 25);           // 동그라미 둘레까지 눌리게 넓게
-  icon(c, x.done ? 'checkmark.circle.fill' : 'circle', 18, x.done ? OK : SUB); c.addSpacer();
+  icon(c, x.done ? 'checkmark.circle.fill' : 'circle', 18, x.done ? BLUE : SUB); c.addSpacer();
   if (c.setAction) c.setAction(`${x.title} ${x.done ? '완료 취소' : '완료'}`, { id: `done|${x.done ? 0 : 1}|${x.k}` });
-  const t = r.addText((x.pin && !x.done ? '📌' : '') + (x.depth && !small ? '└ ' : '') + x.title);
+  const t = r.addText((x.depth && !small ? '└ ' : '') + x.title);
   t.font = Font.systemFont(14); t.textColor = x.done ? SUB : INK; t.lineLimit = 1; if (x.done) t.textOpacity = 0.6;
   r.addSpacer();
   const late = !x.done && x.date && x.date < today ? days(x.date, today) : 0;

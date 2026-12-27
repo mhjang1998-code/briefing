@@ -2,8 +2,8 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>아이폰 위젯 설치</title><link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--ink:#1c1c1e;--sub:#5f6368;--line:#dfe2e6;--acc:#b4500b;--on:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1113;--card:#1a1d21;--ink:#f2f2f7;--sub:#a6abb2;--line:#30353b;--acc:#fb923c;--on:#1c1100}}
+:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--sub:#626268;--line:#e5e5ea;--acc:#0071e3;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--sub:#aeaeb2;--line:#38383a;--acc:#4da3ff;--on:#001a33}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:20px 16px calc(32px + env(safe-area-inset-bottom))}
 main{max-width:560px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 8px}p{margin:0 0 12px;color:var(--sub)}
 ol{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;gap:10px}li{counter-increment:n;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 46px;position:relative}
@@ -21,7 +21,7 @@ li small{display:block;color:var(--sub);font-size:14px}.b{display:block;width:10
 <li>위젯 코드 복사<button class="b" id="copy" disabled>불러오는 중…</button><textarea id="code" readonly hidden aria-label="위젯 코드"></textarea></li>
 <li>Scriptable에서 새 스크립트를 만들고 빈 화면에 붙여넣기<small>위쪽 이름을 눌러 「브리핑」으로 바꾸면 찾기 쉬워요.</small><a class="b g" href="scriptable:///add">새 스크립트 열기</a></li>
 <li><b>▶ 실행</b>을 누르고 앱 비밀번호 넣기<small>비밀번호는 이 아이폰의 키체인에만 저장돼요.</small></li>
-<li>홈 화면을 길게 눌러 <b>편집 → 위젯 추가 → Scriptable</b><small>중간 크기는 4개, 큰 크기는 11개까지 보여요.</small></li>
+<li>홈 화면을 길게 눌러 <b>편집 → 위젯 추가 → Scriptable</b><small>작은 크기는 다음 할 일 1개, 중간은 4개, 큰 크기는 8개와 내일·이번 주 개수까지 보여요.</small></li>
 <li>추가한 위젯을 길게 눌러 <b>위젯 편집 → Script → 브리핑</b> 선택</li></ol>
 </main><script>
 const b=document.getElementById('copy'),t=document.getElementById('code');let code='';

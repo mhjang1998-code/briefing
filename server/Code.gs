@@ -1089,7 +1089,15 @@ function todayList_() {
     if (depth < 3) kids(x.k).forEach(y => walk(y, depth + 1));
   };
   list.filter(x => !under(x.k)).forEach(x => walk(x, 0));
-  return { today: T, items };
+  // 칸 숫자(내일·이번 주·지난 일): 앱 화면의 칸과 같은 기준
+  const add = n => new Date(Date.parse(T + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const tm = add(1), sun = add((7 - new Date(T + 'T12:00:00Z').getUTCDay()) % 7), counts = { tmr: 0, week: 0, late: 0 };
+  readAll_('schedules').forEach(o => {
+    const d = String(o.date || ''); if (o.done || !d) return;
+    if (d < T) counts.late++; else if (d === T || shown['s:' + o.id]) return;
+    else if (d === tm) counts.tmr++; else if (d <= sun) counts.week++;
+  });
+  return { today: T, items, counts };
 }
 function uiToday(key) { checkKey_(key); calSync_(false); return todayList_(); }
 function uiTodayDone(key, k, done) {
