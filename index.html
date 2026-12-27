@@ -147,10 +147,10 @@ body.chat{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
 .card.unseen{box-shadow:0 0 0 2px var(--accent)}
 /* 브리핑 탭 칸마다 은은한 색(배경 살짝 + 테두리 + 왼쪽 띠)으로 구분 */
 .card.checklist,.card.daily,.card.seedcard,.card.track,.card.bar,.card.item{--k:var(--k-brief);
-  background:color-mix(in srgb,var(--k) 5%,var(--card));border:1px solid color-mix(in srgb,var(--k) 28%,var(--line));border-left:4px solid var(--k)}
+  background:color-mix(in srgb,var(--k) 5%,var(--card));border:0}
 .card.checklist{--k:var(--k-check)} .card.daily{--k:var(--k-ind)} .card.seedcard{--k:var(--k-seed)} .card.track{--k:var(--k-track)} .card.bar{--k:var(--k-brief)}
 .card.checklist>summary,.card.daily>summary,.card.seedcard>summary,.card.track>summary{color:color-mix(in srgb,var(--k) 75%,var(--ink))}
-.card.item{background:var(--card);border-left-width:3px}
+.card.item{background:var(--card)}
 .card.item[data-sec="분석"]{--k:var(--k-ana)} .card.item[data-sec="생각·용어"]{--k:var(--k-think)} .card.item[data-sec="결정사항"]{--k:var(--k-dec)}
 .card.item[data-sec="기타"]{--k:var(--k-etc)} .card.item[data-sec="되묻는 질문"]{--k:var(--k-q)}
 .card.item .chip.sec{background:color-mix(in srgb,var(--k) 12%,var(--card));color:color-mix(in srgb,var(--k) 80%,var(--ink))}
@@ -218,7 +218,7 @@ nav .nb{position:absolute;top:0;left:50%;margin-left:6px;background:var(--up);co
 .gcin{position:sticky;bottom:0;background:var(--card);padding-top:6px} .gcin textarea{min-height:52px}
 .gphoto-edit{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 /* 🔥 나의 다짐 (브리핑 탭 맨 위 고정) */
-.card.vow{--k:#e11d48;background:color-mix(in srgb,var(--k) 7%,var(--card));border:1px solid color-mix(in srgb,var(--k) 30%,var(--line));border-left:4px solid var(--k);padding:10px 14px}
+.card.vow{--k:#e11d48;background:color-mix(in srgb,var(--k) 3%,var(--card));border:0;padding:12px 16px}
 .vow .vh{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:color-mix(in srgb,var(--k) 75%,var(--ink));margin-bottom:4px}
 .vow ol{margin:0;padding-left:22px} .vow li{font-size:16px;font-weight:700;line-height:1.55;padding:2px 0}
 .vow li::marker{color:var(--k);font-weight:900}
@@ -323,7 +323,7 @@ nav .nb{position:absolute;top:0;left:50%;margin-left:6px;background:var(--up);co
 .checklist .grp2.late{color:var(--up)}
 .checklist .row{padding:7px 0}
 .ckbody{overflow:auto;overscroll-behavior:contain}
-.bucket{border:1px solid color-mix(in srgb,var(--bk,var(--faint)) 35%,var(--line));border-left:4px solid var(--bk,var(--faint));
+.bucket{border:0;
   background:color-mix(in srgb,var(--bk,var(--faint)) 5%,var(--card));border-radius:12px;padding:8px 10px;margin:0 0 8px}
 .bucket.late{--bk:var(--bkLate)}
 .bucket{background:color-mix(in srgb,var(--bk,var(--faint)) 8%,var(--card))!important}
@@ -448,8 +448,8 @@ details:not([open])>summary .chev,.bar.folded .chev{transform:rotate(-90deg)}
 .monthnav{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 12px}
 .monthnav b{font-size:17px;min-width:120px;text-align:center}
 .pair{margin:0 0 14px}
-.pair .mine-q{background:var(--card);border-radius:14px 14px 0 0;padding:12px 16px;box-shadow:var(--shadow);border-left:4px solid var(--warn)}
-.pair .ans{background:var(--card);border-top:1px dashed var(--line);padding:12px 16px 12px 28px;box-shadow:var(--shadow);border-left:4px solid var(--accent)}
+.pair .mine-q{background:var(--card);border-radius:14px 14px 0 0;padding:12px 16px;box-shadow:var(--shadow)}
+.pair .ans{background:var(--card);border-top:1px dashed var(--line);padding:12px 16px 12px 28px;box-shadow:var(--shadow)}
 .pair .ans:last-child{border-radius:0 0 14px 14px}
 .pair .who{font-size:11px;font-weight:700;color:var(--faint);margin-bottom:4px}
 .pair .ans .who{color:var(--accent)}
@@ -700,7 +700,7 @@ document.addEventListener('pointerup', () => {
     if (box.dataset.lkind==='proj'){ const L=layout(), o=[...box.children].map(x=>x.dataset.litem), at=p=>{ const i=o.indexOf(p.id); return i<0?999:i; }; L.projects=(L.projects||[]).slice().sort((a,b)=>at(a)-at(b)); projSave(L); return; }
     if (box.dataset.lkind==='today'){ const L=layout(); ensureDay(L); const k=el.dataset.litem; box.querySelectorAll('.nestover').forEach(b=>b.classList.remove('nestover'));
       if (LD_nest){ if (!setParent(L, k, LD_nest.dataset.litem)) toast('자기 안에는 넣을 수 없어요'); else toast('📥 안에 넣었어요'); projSave(L); return; }
-      L.day.keys=[...box.children].map(x=>x.dataset.litem).filter(Boolean);
+      L.day.keys=[...box.children].map(x=>x.dataset.litem).filter(Boolean); L.day.manual=true;   // 오늘은 내가 정한 순서
       // 위아래로만 옮겼으면: 바로 위 줄이 원래 부모거나 같은 부모의 형제면 부모 유지, 아니면 바깥으로
       const op=parentOf(k), prev=el.previousElementSibling, pk=prev && prev.dataset.litem; if (op && !(pk===op || (pk && parentOf(pk)===op))) setParent(L, k, null);
       projSave(L); return; }
@@ -1132,7 +1132,13 @@ function setParent(L, c, p){ L.parent=L.parent||{}; if (!p){ delete L.parent[c];
 // 나무 모양으로 그리기: 뿌리 줄 아래에 자식 줄을 들여 씀 (shown 에 그려진 키를 모은다)
 function treeRows(roots, o, shown){ const out=[]; const walk=(x,d)=>{ if (shown.has(x.k)) return; shown.add(x.k); out.push(tdRow(x, Object.assign({}, o, {depth:d, car:o.carSet && o.carSet.has(x.k)}))); if (d<3) childrenOf(x.k).forEach(c=>walk(c,d+1)); };
   roots.forEach(x=>walk(x,0)); return out.join(''); }
-function todayTree(L){ const list=dayItems(L, L.day, S.data.today), keys=new Set(list.map(x=>x.k)); return list.filter(x=>!hasAncestorIn(x.k, keys)); }
+function todayTree(L){ const list=dayItems(L, L.day, S.data.today), keys=new Set(list.map(x=>x.k)); return orderRoots(L, list.filter(x=>!hasAncestorIn(x.k, keys))); }
+// 기본 순서: 고정 → 오늘 날짜(시간순) → 날짜 없이 넣은 일 → 지난 일(최근 것부터). 끌어서 순서를 정한 날은 그 순서 그대로(새로 생긴 오늘 일만 위로). 서버 orderRoots_ 와 같아야 한다
+function orderRoots(L, roots){ const T=S.data.today, keys=L.day.keys||[], P=new Set(L.pins||[]), man=!!L.day.manual, at=k=>{ const i=keys.indexOf(k); return i<0?9999:i; };
+  const own=x=>x.o.done?'9':!x.date||x.date>T?'1':x.date===T?'0'+(x.o.time||'99'):'2'+(99999999-(+x.date.replace(/-/g,'')));
+  const best=(x,d)=>{ let s=own(x); if (d<3) childrenOf(x.k).forEach(c=>{ const q=best(c,d+1); if (q<s) s=q; }); return s; };
+  return roots.map((x,i)=>{ const s=best(x,0), n=at(x.k), g=P.has(x.k)?0:!man?1:n<9999?2:s[0]==='0'?1:3; return {x,i,s:man&&g===2?'':s,n,g}; })
+    .sort((a,b)=>a.g-b.g || (a.s<b.s?-1:a.s>b.s?1:0) || a.n-b.n || a.i-b.i).map(z=>z.x); }
 function tdParentSheet(k){ const x=itemByKey(k); if (!x) return; const cur=parentOf(k);
   const cands=[...(S._tdKeys||[]), ...checkItems().filter(z=>z.date).sort((a,b)=>a.date.localeCompare(b.date)).map(z=>z.k)].filter((v,i,a)=>v!==k && a.indexOf(v)===i).map(itemByKey).filter(z=>z && !z.o.done);
   openSheet(`<h3>📥 「${esc(x.title)}」 을 어디 안에 넣을까요?</h3><div class="faint">고른 일 아래로 들여 써져요 (상위 → 하위)</div>
@@ -1194,7 +1200,7 @@ function viewToday(){
   const head=(t,s,btn)=>`<div class="lh"><h2>${t}</h2><span>${s||''}</span>${btn||''}</div>`, card=h=>`<div class="lcard">${h}</div>`, none=t=>`<div class="tdempty">${t}</div>`;
   const projs=()=>head('프로젝트','','<button class="lhb" id="proj-add">새 프로젝트</button>')+projBox(L);
   let body='';
-  if (v==='today') body=head('오늘', tl.length?`${dn}/${tl.length} 완료`:'', '<button class="lhb" id="td-pick">가져오기</button>')+todayBox(L);
+  if (v==='today') body=head('오늘', tl.length?`${dn}/${tl.length} 완료`:'', (L.day.manual?'<button class="lhb" id="td-auto" title="고정 → 오늘 → 나머지 순서로 되돌리기">자동 순서</button>':'')+'<button class="lhb" id="td-pick">가져오기</button>')+todayBox(L);
   else if (v==='tmr') body=head('내일', md(addDays(d.today,1)))+card((periodRows(P,'tmr')||none('내일 할 일이 없어요'))+tdAddBox(addDays(d.today,1)));
   else if (v==='week'){ const rest=P.filter(p=>p.id!=='tmr' && p.hi>p.lo).map(p=>[p,periodRows(P,p.id)]);
     body=rest.filter(([p,h])=>h||p.id==='week').map(([p,h])=>head(p.name, `${md(addDays(p.lo,1))} ~ ${md(p.hi)}`)+card(h||none('이번 주에 남은 일이 없어요'))).join('') || head('이번 주')+card(none('이번 주에 남은 일이 없어요'));
@@ -1224,7 +1230,9 @@ function addLater(kind, rec, fn, args, after){
       const real=list.filter(x=>(kind==='schedule'?x.title:x.text)===txt && (kind!=='schedule' || x.date===rec.date)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0];
       const L=layout(); if (real){ remapKey(L, tmpKey, (kind==='schedule'?'s:':'t:')+real.id); if (after) after(L, (kind==='schedule'?'s:':'t:')+real.id); }
       d.uiset=Object.assign({}, d.uiset||{}, {checklist:L}); if (real) saveLayout(L);
-      QP--; if (!QP){ S.data=d; if (!typing() && !$('#sheetBg').classList.contains('show')){ const y=window.scrollY; render(); window.scrollTo(0,y); } } }
+      if (real) (S._tmpIds=S._tmpIds||{})[rec.id]=real.id;
+      QP--; if (!QP){ S.data=d; const mp=S._tmpIds||{}; S._tmpIds={}; if (typing()) Object.keys(mp).forEach(t=>document.querySelectorAll('.tdrow.pending').forEach(r=>{ if (r.dataset.k.slice(2)===t) r.outerHTML=r.outerHTML.split(t).join(mp[t]).replace(' pending',''); }));   // 이어서 적는 중이면 화면을 새로 그리지 않고(한글 입력 보호) 저장된 줄만 진하게
+        if (!typing() && !$('#sheetBg').classList.contains('show')){ const y=window.scrollY; render(); window.scrollTo(0,y); } } }
     catch(e){ QP--; toast('저장 실패 · 다시 불러올게요'); try{ S.data=await call('uiLoad'); render(); }catch(_){} } })(); }
 function tdAdd(inp){ const v=(inp.value||'').trim(); if (!v) return; const T=S.data.today, di=$('#td-date'), date=(di && di.value) || T;
   inp.value=''; S.tdDate=date; S.tdOpen=true;
@@ -2172,6 +2180,7 @@ document.addEventListener('click', async e => {
   if (t.id==='td-pick'){ tdPick(); return; }
   if (ds.ckv){ S.ckv=ds.ckv; S.tdOpen=false; S.tdDate=null; S.tdAll=false; S.tdSub=null; render(); return; }
   if (t.id==='td-more'){ S.tdAll=!S.tdAll; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+  if (t.id==='td-auto'){ const L=layout(); ensureDay(L); delete L.day.manual; projSave(L); toast('오늘 할 일이 맨 위로 왔어요'); return; }
   if (t.id==='td-go'){ tdAdd($('#td-new')); return; }
   if (t.id==='back'){ S.tab='more'; window.scrollTo(0,0); render(); return; }
   if (ds.mrun){ if (ds.mrun==='settings'){ S.tabDraft=null; tabSheet(); } else $('#runbrief').click(); return; }

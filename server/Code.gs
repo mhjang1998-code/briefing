@@ -1088,7 +1088,13 @@ function todayList_() {
     items.push({ k: x.k, title: x.title, date: x.date, time: x.time, done: !!x.o.done, depth, pin: pins.indexOf(x.k) >= 0 });
     if (depth < 3) kids(x.k).forEach(y => walk(y, depth + 1));
   };
-  list.filter(x => !under(x.k)).forEach(x => walk(x, 0));
+  // 기본 순서: 고정 → 오늘 날짜(시간순) → 날짜 없이 넣은 일 → 지난 일(최근 것부터). 앱 orderRoots 와 같아야 한다
+  const man = !!L.day.manual, own = x => x.o.done ? '9' : !x.date || x.date > T ? '1' : x.date === T ? '0' + (x.time || '99') : '2' + (99999999 - (+x.date.replace(/-/g, '')));
+  const best = (x, d) => { let s = own(x); if (d < 3) kids(x.k).forEach(c => { const q = best(c, d + 1); if (q < s) s = q; }); return s; };
+  list.filter(x => !under(x.k)).map((x, i) => {
+    const s = best(x, 0), n = ord.indexOf(x.k) < 0 ? 9999 : ord.indexOf(x.k), g = pins.indexOf(x.k) >= 0 ? 0 : !man ? 1 : n < 9999 ? 2 : s[0] === '0' ? 1 : 3;
+    return { x, i, s: man && g === 2 ? '' : s, n, g };
+  }).sort((a, b) => a.g - b.g || (a.s < b.s ? -1 : a.s > b.s ? 1 : 0) || a.n - b.n || a.i - b.i).forEach(z => walk(z.x, 0));
   // 칸 숫자(내일·이번 주·지난 일): 앱 화면의 칸과 같은 기준
   const add = n => new Date(Date.parse(T + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
   const tm = add(1), sun = add((7 - new Date(T + 'T12:00:00Z').getUTCDay()) % 7), counts = { tmr: 0, week: 0, late: 0 };
