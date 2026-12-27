@@ -9,6 +9,7 @@ const KEY = 'briefing_app_key';
 const fm = FileManager.local();
 const CACHE = fm.joinPath(fm.documentsDirectory(), 'briefing_today.json');      // 마지막으로 받은 목록
 const SAID = fm.joinPath(fm.documentsDirectory(), 'briefing_said.json');          // 말했지만 아직 서버에 못 보낸 것
+const HINT = fm.joinPath(fm.documentsDirectory(), 'briefing_hint.json');
 const TALK = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Claude 음성');   // 단축어 「Claude 음성」 → Claude 앱 음성 대화
 const voiceUrl = () => { const u = URLScheme.forRunningScript(); return u + (u.includes('?') ? '&' : '?') + 'voice=1'; };
 const PEND = fm.joinPath(fm.documentsDirectory(), 'briefing_pending.json');     // 아직 서버에 못 보낸 체크
@@ -182,9 +183,19 @@ async function build(fam, act) {
 
 // 앱에서: 받아쓰기 → 서버(메모) → Claude가 정리. 인터넷이 없으면 담아 뒀다가 다음에 보낸다
 async function speak() {
+  let typed = '';
   for (;;) {
-    let said = ''; try { said = String(await Dictation.start('ko-KR') || '').trim(); } catch (e) { said = ''; }
-    if (!said) return;
+    if (!read(HINT, 0)) {                                                               // 받아쓰기 화면은 까맣게 비어 있어서 처음 한 번은 알려 준다
+      const h = new Alert(); h.title = '말로 추가'; h.message = '까만 화면이 나오면 바로 말하세요. 예: 내일 오후 세 시 치과\n글자가 보이면 오른쪽 위 Done 을 누르세요.'; h.addAction('말하기'); h.addCancelAction('닫기');
+      if (await h.presentAlert() === -1) return; write(HINT, 1);
+    }
+    let said = typed; typed = ''; if (!said) try { said = String(await Dictation.start('ko-KR') || '').trim(); } catch (e) { said = ''; }
+    if (!said) {                                                                        // 못 들었을 때 그냥 닫지 않고 글로 적을 수 있게
+      const n = new Alert(); n.title = '들린 말이 없어요'; n.message = '여기에 적거나, 키보드의 마이크로 말해도 돼요.\n계속 안 들리면 아이폰 설정 → 앱 → Scriptable 에서 마이크와 음성 인식을 켜 주세요.';
+      n.addTextField('내일 오후 세 시 치과', ''); n.addAction('보내기'); n.addAction('다시 말하기'); n.addCancelAction('닫기');
+      const k = await n.presentAlert(); if (k === -1) return;
+      if (k === 0) typed = String(n.textFieldValue(0) || '').trim(); continue;
+    }
     write(SAID, read(SAID, []).concat([said]));
     let msg; try { const r = await sendSaid();
       msg = r && r.fired ? 'Claude가 정리하고 있어요. 1~3분 뒤 별표와 함께 체크리스트에 나타나요.' : '저장했어요. ' + (r && r.needToken ? '바로 정리하려면 앱 설정에서 「지금 브리핑 연결」이 필요해요.' : '늦어도 내일 아침에는 정리돼요.'); }
