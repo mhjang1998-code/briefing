@@ -1182,9 +1182,23 @@ function doneCore_(k, done) {
     const a = ((L.doneLog = L.doneLog || {})[T] || []).filter(x => x.k !== k);
     if (done) a.push({ k, t: String(isS ? o.title : o.text).slice(0, 80) });
     if (a.length) L.doneLog[T] = a; else delete L.doneLog[T];
-    const v = JSON.stringify(L); if (v.length <= 40000) setSetting_(UI_SETTINGS.checklist, v);
+    const row = done ? flowNext_(L, k, String(isS ? o.title : o.text), T) : null;
+    const v = JSON.stringify(L); if (v.length <= 40000) { if (row) append_('schedules', [row]); setSetting_(UI_SETTINGS.checklist, v); }
   }
   if (isS) calApply_(id);
+}
+
+/** 작업 흐름: 끝낸 일에 다음 업무가 적혀 있으면 새 할 일로 이어 준다(앱 flowGo 와 같은 규칙). 캘린더에는 다음 동기화 때 들어간다 */
+function flowNext_(L, k, title, T) {
+  const f = (L.flow || {})[k]; if (!f || !(f.n || []).length) return null;
+  const st = f.n[0], id = newId_('s'), nk = 's:' + id, date = st.date && st.date > T ? st.date : T;
+  L.flow[nk] = { d: (f.d || []).concat([{ t: title.slice(0, 80), on: T }]).slice(-20), n: f.n.slice(1) }; delete L.flow[k];
+  if ((L.tags || {})[k]) L.tags[nk] = L.tags[k].slice();
+  if ((L.parent || {})[k]) L.parent[nk] = L.parent[k];
+  if ((L.pins || []).indexOf(k) >= 0) L.pins.push(nk);
+  Object.keys(L.items || {}).forEach(b => { const i = (L.items[b] || []).indexOf(k); if (i >= 0) L.items[b].splice(i + 1, 0, nk); });
+  if (L.day && date <= T) { const i = (L.day.keys || []).indexOf(k); if (i >= 0) L.day.keys.splice(i + 1, 0, nk); }
+  return { id, title: st.t, date, time: '', done: false, source: 'user', memoId: '', note: '', createdAt: nowIso_() };
 }
 
 function uiDelete(key, type, id) {

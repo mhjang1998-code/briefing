@@ -497,7 +497,10 @@ nav{background:color-mix(in srgb,var(--card) 95%,transparent);-webkit-backdrop-f
 .tds{border:0;background:none;color:#f08c00;width:22px;height:40px;padding:0;margin:0 -5px 0 -3px;display:grid;place-items:center;flex:none} .tds .ic{width:16px;height:16px} .vcard{padding:12px 14px 6px;margin-bottom:16px} .vh2{display:flex;align-items:center;gap:7px;font-size:15px;min-height:28px} .vh2>.ic{width:18px;height:18px;color:#f08c00} .vh2 b{flex:1;font-weight:600} @media (max-width:999px){.vcard{margin-top:14px}} .vrow,.vpend{display:flex;align-items:center;gap:8px;min-height:48px;padding:7px 0;border-top:1px solid var(--line)} .vh2+.vrow,.vh2+.vpend{border-top:0} .vrow .tdt,.vrow>.tdin{flex:1;min-width:0;font-size:16px;line-height:1.35} .vrow .pill{padding:7px 13px;font-size:14px} .vpend span:last-child{font-size:15px;line-height:1.35} .vpend small{display:block;font-size:13px;color:var(--sub)} .vdot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none;animation:vp 1.2s ease-in-out infinite alternate} @keyframes vp{to{opacity:.25}} .vsaid{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:6px;font-size:16px;line-height:1.5;white-space:pre-wrap}
 .vmic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border:0;border-radius:16px;background:var(--accent);color:#fff;font-size:17px;font-weight:600;margin-bottom:10px} .vmic.on{background:var(--up)} @media (prefers-reduced-motion:reduce){.vdot{animation:none}}
 .bye{opacity:0;transition:opacity .28s .05s;pointer-events:none} .dnb{border:0;background:none;color:var(--sub);font-size:14px;padding:6px 0;margin:-6px 0;display:inline-flex;align-items:center;gap:1px} .dnb .ic{width:13px;height:13px} .dck{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none} .dck .ic{width:15px;height:15px} .drow .tdt{cursor:default} .mpage .lh:first-child{margin-top:4px}
-.toast.act{top:auto;bottom:calc(86px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;pointer-events:auto;padding:6px 8px 6px 18px;opacity:1;white-space:nowrap} .toast.act button{border:0;border-radius:99px;background:color-mix(in srgb,var(--bg) 20%,transparent);color:inherit;font-size:14px;font-weight:600;padding:8px 14px}
+.flow{display:flex;align-items:center;gap:6px;width:100%;min-height:34px;margin:-2px 0 2px;padding:3px 0;border:0;background:none;color:var(--sub);font-size:13px;line-height:1.3;text-align:left;overflow:hidden;cursor:pointer} .flow b{flex:none;font-weight:600;color:var(--accent);margin-right:2px;font-variant-numeric:tabular-nums} .flow span{flex:none;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:99px;padding:4px 11px} .flow .fd{background:none;padding:4px 2px;display:inline-flex;align-items:center;gap:3px} .flow .fd .ic{width:13px;height:13px;flex:none;color:var(--accent)} .flow .fd i{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:999px){.flow{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}} @media (min-width:1000px){.flow{flex-wrap:wrap}} .subitem>.flow{margin-left:28px;width:calc(100% - 28px)} .ck>.flow{flex-basis:100%;margin-left:28px;width:auto}
+.fbox{background:var(--card);border-radius:14px;padding:2px 14px;margin:0 0 12px} .fbox h4{font-size:13px;font-weight:600;color:var(--sub);margin:0;padding:10px 0 2px} .fst{display:flex;align-items:center;gap:10px;min-height:48px;position:relative;background:var(--card)} .fst+.fst::before{content:"";position:absolute;left:34px;right:-14px;top:0;height:1px;background:var(--line)} .fst .fno{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;font-weight:600;background:var(--chip);color:var(--sub)} .fst.now .fno{background:var(--accent);color:#fff} .fst .fno .ic{width:14px;height:14px} .fst .ft{flex:1;min-width:0;font-size:16px;line-height:1.35;padding:6px 0;overflow-wrap:anywhere} .fst.now .ft{font-weight:600} .fst.old .ft{color:var(--sub)} .fst .fw{font-size:13px;color:var(--sub);flex:none} .fst input.fin{flex:1;min-width:0;border:0;background:none;padding:8px 0;font-size:16px;border-radius:0} .fdt{position:relative;overflow:hidden} .fdt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer;font-size:16px}
+.toast.act{top:auto;bottom:calc(86px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;pointer-events:auto;padding:6px 8px 6px 18px;opacity:1;white-space:nowrap} .toast.act{max-width:calc(100vw - 24px)} .toast.act>span{overflow:hidden;text-overflow:ellipsis;min-width:0} .toast.act button{flex:none} .toast.act button+button{margin-left:-6px} .toast.act button{border:0;border-radius:99px;background:color-mix(in srgb,var(--bg) 20%,transparent);color:inherit;font-size:14px;font-weight:600;padding:8px 14px}
 .morerow{position:relative;display:block;width:100%;border:0;background:none;color:var(--accent);font-size:15px;font-weight:500;text-align:left;padding:13px 0 13px 35px} .tdempty{font-size:15px;color:var(--sub);padding:16px 2px}
 .tdaddrow{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 11px;min-height:50px;margin:0} .tdaddrow .plus{width:24px;color:var(--accent);display:grid;place-items:center} .tdaddrow .tdnew{flex:1;min-width:0;border:0;background:none;font-size:16px;padding:12px 0;margin:0;border-radius:0;outline:0!important} .tdnew::placeholder{color:var(--accent);opacity:1}
 .tdaddrow #td-go,.tddates{display:none} .tdaddrow.open #td-go{display:block;padding:7px 15px;font-size:15px} .tdaddrow.open .tddates{display:flex;gap:8px;align-items:center;flex-basis:100%;padding:0 0 12px 35px} .pill{border:0;background:var(--chip);color:var(--ink);border-radius:99px;padding:8px 15px;font-size:15px;flex:none} .pill.on{background:var(--accent);color:#fff} #td-date{font-size:16px;padding:6px 10px;border:0;background:var(--chip);border-radius:99px;min-width:0;flex:0 1 auto}
@@ -608,7 +611,7 @@ const IC = { today:'<circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.7 2.7L16 9
   seed:'<path d="M12 20v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14.5c0-3-2.500-5-6.500-5 0 3.500 2.500 5 6.500 5z"/>', history:'<path d="M4 7.500a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M4 10h16M10 14h4"/>', watch:'<path d="M4 17l5-5 3.500 3.500L20 8"/><path d="M15 8h5v5"/>', manage:'<path d="M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500zM12 6.500v13"/>',
   bolt:'<path d="M13 3L5.500 13.500H12L11 21l7.500-10.500H12z"/>', gear:'<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/>', refresh:'<path d="M19.500 12a7.500 7.500 0 11-2.300-5.400M19.500 4v4.500H15"/>', back:'<path d="M14.500 5.500L8 12l6.500 6.500"/>', next:'<path d="M9.500 5.500L16 12l-6.500 6.500"/>',
   check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/>', cal:'<rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17"/>', late:'<path d="M12 6v7M12 17.500h.01"/>', folder:'<path d="M3.500 7.500a2 2 0 012-2h4l2 2.500h7a2 2 0 012 2v7a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/>', all:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
-  grip:'<path d="M5 9h14M5 15h14"/>', edit:'<path d="M5 19l1-4L16 5l3 3L9 18z"/>', pin:'<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>', plus:'<path d="M12 5v14M5 12h14"/>', clock:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', sub:'<path d="M7 5v8a2 2 0 002 2h9M14.500 11.500L18 15l-3.500 3.500"/>', x:'<path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/>', trash:'<path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7"/>', flag:'<path d="M6 21V4M6 5h11l-2.500 4L17 13H6"/>', into:'<path d="M12 4v10M8 10.500l4 4 4-4M5 19h14"/>', up:'<path d="M12 20V7M7.500 11L12 6.500 16.500 11M5 4h14"/>', mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/>', star:'<path fill="currentColor" d="M12 3.6L14.6 8.9L20.4 9.7L16.2 13.8L17.2 19.6L12 16.9L6.8 19.6L7.8 13.8L3.6 9.7L9.4 8.9Z"/>', phone:'<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>' };
+  flow:'<circle cx="6" cy="12" r="2.500"/><path d="M8.500 12H19.500M16 8.500l3.500 3.500-3.500 3.500"/>', grip:'<path d="M5 9h14M5 15h14"/>', edit:'<path d="M5 19l1-4L16 5l3 3L9 18z"/>', pin:'<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>', plus:'<path d="M12 5v14M5 12h14"/>', clock:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', sub:'<path d="M7 5v8a2 2 0 002 2h9M14.500 11.500L18 15l-3.500 3.500"/>', x:'<path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/>', trash:'<path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7"/>', flag:'<path d="M6 21V4M6 5h11l-2.500 4L17 13H6"/>', into:'<path d="M12 4v10M8 10.500l4 4 4-4M5 19h14"/>', up:'<path d="M12 20V7M7.500 11L12 6.500 16.500 11M5 4h14"/>', mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/>', star:'<path fill="currentColor" d="M12 3.6L14.6 8.9L20.4 9.7L16.2 13.8L17.2 19.6L12 16.9L6.8 19.6L7.8 13.8L3.6 9.7L9.4 8.9Z"/>', phone:'<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>' };
 const ic = (n, w) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
 const MEMO_LIMIT = 40;
 const $ = s => document.querySelector(s);
@@ -718,6 +721,7 @@ document.addEventListener('pointerup', () => {
     if (box.dataset.lkind==='sched' || box.dataset.lkind==='todo'){ const L=layout(); L[box.dataset.lkind+'Order']=[...box.children].map(x=>x.dataset.litem).filter(Boolean); saveLayout(L); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
     if (box.dataset.lkind==='sub'){ const k=box.dataset.subk, ids=[...box.children].map(x=>x.dataset.litem).filter(Boolean), id=el.dataset.litem; // 보이는 것끼리만 순서를 바꾸고 나머지(완료 등)는 제자리
       subMut(k, list=>{ const find=a=>a.some(x=>x.id===id)?a:a.reduce((r,x)=>r||(x.kids&&find(x.kids)),null), a=find(list); if (!a) return; const m={}; a.forEach(x=>{ m[x.id]=x; }); const q=ids.filter(i=>m[i]).map(i=>m[i]); a.forEach((x,i)=>{ if (ids.includes(x.id)) a[i]=q.shift(); }); }); subRefresh(k); return; }
+    if (box.dataset.lkind==='flow'){ const o=[...box.children].map(x=>x.dataset.litem); flowEdit(f=>{ f.n.sort((a,b)=>o.indexOf(a.id)-o.indexOf(b.id)); }); flowSheet(S.fr); return; }
     if (box.dataset.lkind==='goal'){ const L=layout(), o=[...box.children].map(x=>x.dataset.litem), m={}; (L.goals||[]).forEach(g=>{ m[g.id]=g; }); const q=o.map(i=>m[i]).filter(Boolean); L.goals=(L.goals||[]).map(g=>o.includes(g.id)?q.shift():g); projSave(L); return; }
     if (box.dataset.lkind==='proj'){ const L=layout(), id=el.dataset.litem; box.querySelectorAll('.nestover').forEach(b=>b.classList.remove('nestover')); box.classList.remove('gover');
       if (box.dataset.goal!==undefined && !LD_nest){ const p=(L.projects||[]).find(z=>z.id===id), gid=box.dataset.goal||null; if (p && projGoal(L,p)!==gid){ projToGoal(L, id, gid); toast(gid?'목표 안에 넣었어요':'목표에서 뺐어요'); } }
@@ -1086,11 +1090,11 @@ function subRows(k, list, lvl, inSheet){
   if (!list.length) return '';
   return `<div class="sublist" data-lkind="sub" data-subk="${esc(k)}">${list.map(x=>{ const key=`${esc(k)}|${esc(x.id)}`, [w,wc]=subWhen(x);
     return `<div class="subitem" data-litem="${esc(x.id)}"><div class="subrow ${x.done?'done':''} lv${lvl}"><input type="checkbox" class="subchk" data-sub="${key}" ${x.done?'checked':''} aria-label="${esc(x.text)} 완료"><span class="st" data-stedit="${key}" title="눌러서 바로 고치기">${linkify(x.text)}</span>
-      <button class="stw ${wc}" data-subtime="${key}" title="날짜·시간 고르기" aria-label="${esc(x.text)} 날짜">${w?esc(w):ic('plan')}</button>${inSheet?`<button class="tdm" data-subdel="${key}" title="삭제" aria-label="삭제">${ic('x')}</button>`:`<button class="tdm" data-stmenu="${key}" title="더 보기" aria-label="${esc(x.text)} 메뉴">${ic('more')}</button>`}${list.length>1?`<span class="lgrip" title="끌어서 순서 바꾸기">${ic('grip')}</span>`:'<span class="gsp"></span>'}</div>
+      <button class="stw ${wc}" data-subtime="${key}" title="날짜·시간 고르기" aria-label="${esc(x.text)} 날짜">${w?esc(w):ic('plan')}</button>${inSheet?`<button class="tdm" data-subdel="${key}" title="삭제" aria-label="삭제">${ic('x')}</button>`:`<button class="tdm" data-stmenu="${key}" title="더 보기" aria-label="${esc(x.text)} 메뉴">${ic('more')}</button>`}${list.length>1?`<span class="lgrip" title="끌어서 순서 바꾸기">${ic('grip')}</span>`:'<span class="gsp"></span>'}</div>${inSheet?'':flowStrip(k+'|'+x.id)}
       ${x.kids&&x.kids.some(z=>inSheet||!z.done)?`<div class="subkids">${subRows(k,x.kids,lvl+1,inSheet)}</div>`:''}</div>`; }).join('')}</div>`;
 }
 function subMenu(k, id){ const x=subFind(subsOf(k), id); if (!x) return; const key=`${esc(k)}|${esc(id)}`, top=subsOf(k).some(z=>z.id===id), b=(a,i,t,v,c)=>`<button ${a} class="${c||''}">${ic(i)}<span>${t}</span>${v?`<em>${esc(v)}</em>`:''}</button>`;
-  openSheet(`<div class="stmenu"><h3>${esc(x.text)}</h3><div class="mlist">${b(`data-subtime="${key}"`,'plan','날짜·시간',subWhen(x)[0])}${top?b(`data-subkid="${key}"`,'sub','하위 항목 추가'):''}</div><div class="mlist">${b(`data-subdel="${key}"`,'trash','삭제','','del')}</div>
+  openSheet(`<div class="stmenu"><h3>${esc(x.text)}</h3><div class="mlist">${b(`data-subtime="${key}"`,'plan','날짜·시간',subWhen(x)[0])}${b(`data-flow="${key}"`,'flow','다음 업무 잇기',flowCount(k+'|'+id))}${top?b(`data-subkid="${key}"`,'sub','하위 항목 추가'):''}</div><div class="mlist">${b(`data-subdel="${key}"`,'trash','삭제','','del')}</div>
     <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div></div>`); }
 function subsBlock(k){
   const list=subsOf(k); if (!list.some(x=>!x.done) || layout().subsOff) return '';
@@ -1135,7 +1139,7 @@ function tdWhenText(x){ if (x.type!=='schedule' || (x.o.done && x.date<S.data.to
   if (n<0) return [`${-n}일 지남`,'late']; if (n===0) return [tm,'']; return [(n===1?'내일':md(x.date))+(tm?' '+tm:''),'']; }
 function tdRow(x, o){ const pin=(layout().pins||[]).includes(x.k), subs=o.today?subsOf(x.k).filter(z=>!z.done):[], [w,wc]=tdWhenText(x), pj=o.proj?[]:projOfKey(x.k);
   return `<div class="tdrow ${x.o.done?'done':''} ${o.depth?'child':''} ${o.more?'more':''} ${String(x.o.id).startsWith('tmp')?'pending':''}" data-k="${esc(x.k)}" ${o.grip?`data-litem="${esc(x.k)}"`:''} ${o.depth?`style="margin-left:${o.depth*28}px"`:''}><input type="checkbox" class="chk" data-done="${x.type}:${esc(x.o.id)}" ${x.o.done?'checked':''} aria-label="${esc(x.title)} 완료">
-    ${isVoice(x)?`<button class="tds" data-vinfo="${esc(x.k)}" title="말로 추가한 일" aria-label="말로 추가한 일 확인">${ic('star')}</button>`:''}<span class="tdt" data-tdedit="${esc(x.k)}" title="눌러서 바로 고치기"><span class="tdtx">${esc(x.title)}</span>${(pj.length&&!x.o.done)||(o.car&&!x.o.done&&!wc)?`<span class="tdmeta">${o.car&&!x.o.done&&!wc?'어제에서 넘어옴 ':''}${pj.map(p=>`<span class="tdpj" data-projopen="${esc(p.id)}" title="프로젝트로 가기">${esc(p.name.slice(0,14))}</span>`).join(' ')}</span>`:''}</span>
+    ${isVoice(x)?`<button class="tds" data-vinfo="${esc(x.k)}" title="말로 추가한 일" aria-label="말로 추가한 일 확인">${ic('star')}</button>`:''}<span class="tdt" data-tdedit="${esc(x.k)}" title="눌러서 바로 고치기"><span class="tdtx">${esc(x.title)}</span>${flowStrip(x.k)}${(pj.length&&!x.o.done)||(o.car&&!x.o.done&&!wc)?`<span class="tdmeta">${o.car&&!x.o.done&&!wc?'어제에서 넘어옴 ':''}${pj.map(p=>`<span class="tdpj" data-projopen="${esc(p.id)}" title="프로젝트로 가기">${esc(p.name.slice(0,14))}</span>`).join(' ')}</span>`:''}</span>
     ${w?`<button class="tdwhen ${wc}" data-tdwhen="${esc(x.k)}" title="날짜·시간 바꾸기">${esc(w)}</button>`:''}<button class="tdm" data-tdmenu="${esc(x.k)}" title="더 보기" aria-label="${esc(x.title)} 메뉴">${ic('more')}</button>${o.grip?(pin?`<button class="tdpin" data-tdpin="${esc(x.k)}" title="고정 풀기" aria-label="고정 풀기">${ic('pin')}</button>`:`<span class="lgrip" title="끌어서 순서 바꾸기">${ic('grip')}</span>`):pin?`<button class="tdpin" data-tdpin="${esc(x.k)}" title="고정 풀기" aria-label="고정 풀기">${ic('pin')}</button>`:''}
     ${o.today && (subs.length || S.tdSub===x.k) ? `<div class="tdsubs">${subRows(x.k, subs, 0)}${S.tdSub===x.k?`<input class="subnew" data-subnew="${esc(x.k)}" data-tdsubin="${esc(x.k)}" placeholder="하위 항목 (Enter로 추가)" maxlength="80">`:''}</div>` : ''}</div>`; }
 // 🗂️ 체크리스트 → 프로젝트: 프로젝트의 연결 태그를 그 일에 달면 프로젝트 아래로 자동으로 모인다
@@ -1148,7 +1152,7 @@ function tdToProj(L, k, pid){ const p=(L.projects||[]).find(x=>x.id===pid); if (
 function tdMenu(k){ const x=itemByKey(k); if (!x) return; const L=layout(), inT=S._tdKeys && S._tdKeys.has(k), pin=(L.pins||[]).includes(k), pj=projOfKey(k)[0], q=QUADS.find(z=>z.id===tdQ(k))||{}, pr=parentOf(k);
   const b=(attr,i,t,v,c)=>`<button ${attr} class="${c||''}">${ic(i)}<span>${t}</span>${v?`<em>${esc(v)}</em>`:''}</button>`;
   openSheet(`<h3>${esc(x.title)}</h3>${(L.auto||{})[k]?'<div class="faint" style="margin:-6px 0 10px">Claude가 자동으로 분류했어요</div>':''}
-    <div class="mlist">${b(`data-tdwhen="${esc(k)}"`,'clock','날짜·시간',tdWhenText(x)[0])}${inT?b(`data-tdx="${esc(k)}"`,'x','오늘 목록에서 빼기'):b(`data-tdpick="${esc(k)}"`,'today','오늘 목록에 넣기')}${b(`data-tdpin="${esc(k)}"`,'pin',pin?'고정 풀기':'맨 위에 고정')}${inT?b(`data-tdsub="${esc(k)}"`,'sub','하위 항목 추가'):''}</div>
+    <div class="mlist">${b(`data-tdwhen="${esc(k)}"`,'clock','날짜·시간',tdWhenText(x)[0])}${inT?b(`data-tdx="${esc(k)}"`,'x','오늘 목록에서 빼기'):b(`data-tdpick="${esc(k)}"`,'today','오늘 목록에 넣기')}${b(`data-tdpin="${esc(k)}"`,'pin',pin?'고정 풀기':'맨 위에 고정')}${b(`data-flow="${esc(k)}"`,'flow','다음 업무 잇기',flowCount(k))}${inT?b(`data-tdsub="${esc(k)}"`,'sub','하위 항목 추가'):''}</div>
     <div class="mlist">${b(`data-tdq="${esc(k)}"`,'flag','중요도',String(q.name||'').replace(/^\S+\s*/,''))}${b(`data-tdprojsheet="${esc(k)}"`,'folder','프로젝트',pj?pj.name:'없음')}${b(`data-tdparsheet="${esc(k)}"`,'into','다른 일 안에 넣기',pr?(itemByKey(pr)||{}).title:'')}${b(`data-tdmkpar="${esc(k)}"`,'up','상위 항목 만들기')}</div>
     <div class="mlist">${b(`data-tddel="${esc(k)}"`,'trash','삭제','','del')}</div>
     <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); }
@@ -1196,27 +1200,77 @@ async function voiceSend(text){ try { const r=await callOnce('uiVoice', [text]);
 function byeThen(el, v, fn){ const row=v && el && el.closest && el.closest('.subitem, .tdrow, .ck, .row'); if (!row || S.tab==='done') return fn(); row.classList.add('bye'); setTimeout(fn, 330); }
 const redraw = () => { if (typing() || LD) return; const y=window.scrollY; render(); window.scrollTo(0,y); };
 function setTaskDone(ty, id, v, el){ const o=((ty==='todo'?S.data.todos:S.data.schedules)||[]).find(x=>x.id===id); if (!o) return;
-  o.done=v; o.doneAt=v?nowIso():''; const L=layout(); ensureDay(L); logDone(L, (ty==='todo'?'t:':'s:')+id, o.title||o.text, v); keepLayout(L);
+  const k=(ty==='todo'?'t:':'s:')+id, L=layout(), f=v?flowOf(k):null, st=f&&f.n[0]; let nx=null;
+  o.done=v; o.doneAt=v?nowIso():''; ensureDay(L); logDone(L, k, o.title||o.text, v); keepLayout(L);
   byeThen(el, v, ()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); });
-  if (v) toastUndo('완료했어요', ()=>setTaskDone(ty, id, false)); else toast('다시 목록에 넣었어요');
-  QP++; (async()=>{ try { await saveLayout(L); const d=await call('uiSetDone', ty, id, v); QP--; if (!QP){ S.data=d; if (!$('#sheetBg').classList.contains('show')) redraw(); } }
-    catch(e){ QP--; toast('저장 실패 · 다시 불러올게요'); try { S.data=await call('uiLoad'); render(); } catch(_){} } })(); }
-function setSubDone(k, sid, v, el){ subMut(k, list=>{ const x=subFind(list,sid); if (x){ x.done=v; x.doneAt=v?S.data.today:''; } });
+  QP++; const saved=(async()=>{ try { await saveLayout(L); const d=await call('uiSetDone', ty, id, v); QP--; if (!QP){ S.data=d; if (!$('#sheetBg').classList.contains('show')) redraw(); } return true; }
+    catch(e){ QP--; toast('저장 실패 · 다시 불러올게요'); try { S.data=await call('uiLoad'); render(); } catch(_){} return false; } })();
+  if (st) nx=flowGo(k, st, f.n.slice(1), saved);   // 미리 적어 둔 다음 업무가 바로 앞으로 나온다
+  if (!v) toast('다시 목록에 넣었어요'); else if (st) toastDo(`다음은 「${st.t}」`, [['되돌리기', ()=>flowUndo(k, nx, f)]]); else toastDo('완료했어요', [['다음 업무', ()=>flowSheet(k)], ['되돌리기', ()=>setTaskDone(ty, id, false)]]); }
+function setSubDone(k, sid, v, el){ const r=k+'|'+sid, f=v?flowOf(r):null, st=f&&f.n[0];
+  subMut(k, list=>{ const x=subFind(list,sid); if (x){ x.done=v; x.doneAt=v?S.data.today:''; } }); const nid=st?flowGoSub(k, sid, st, f.n.slice(1)):'';
   if ($('#sheetBg').classList.contains('show')) subRefresh(k); else byeThen(el, v, ()=>subRefresh(k));
-  if (v) toastUndo('완료했어요', ()=>setSubDone(k, sid, false)); else toast('다시 목록에 넣었어요'); }
-function toastUndo(m, fn){ const t=$('#toast'); t.innerHTML=`<span>${esc(m)}</span><button>되돌리기</button>`; t.classList.add('show','act'); t.querySelector('button').onclick=()=>{ t.classList.remove('show','act'); fn(); };
-  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show','act'), 5000); }
+  if (!v) toast('다시 목록에 넣었어요'); else if (st) toastDo(`다음은 「${st.t}」`, [['되돌리기', ()=>{ subMut(k, list=>{ subRemove(list,nid); const x=subFind(list,sid); if (x){ x.done=false; x.doneAt=''; x.fl=f; } }); subRefresh(k); toast('다시 목록에 넣었어요'); }]]);
+  else toastDo('완료했어요', [['다음 업무', ()=>flowSheet(r)], ['되돌리기', ()=>setSubDone(k, sid, false)]]); }
+function toastDo(m, acts){ const t=$('#toast'), off=()=>t.classList.remove('show','act'); t.innerHTML=`<span>${esc(m)}</span>${acts.map(a=>`<button>${esc(a[0])}</button>`).join('')}`; t.classList.add('show','act');
+  t.querySelectorAll('button').forEach((b,i)=>{ b.onclick=()=>{ clearTimeout(toast._t); off(); acts[i][1](); }; }); clearTimeout(toast._t); toast._t=setTimeout(off, 7000); }
+// ── 작업 흐름: 끝내면 다음 업무로 이어진다. {d:[{t,on}] 끝낸 업무(오래된 것부터), n:[{id,t,date?}] 다음 업무}
+//    할 일·일정은 L.flow['s:<id>'|'t:<id>'], 하위 항목·프로젝트 할 일은 그 항목의 fl 에 둔다. 항상 「지금 할 업무」가 들고 있고, 끝나면 다음 업무로 옮겨 간다
+const flowRef = r => { const i=r.indexOf('|'); return i<0 ? [r,''] : [r.slice(0,i), r.slice(i+1)]; };
+function flowOf(r){ const [k,sid]=flowRef(r), f=sid?(subFind(subsOf(k),sid)||{}).fl:(layout().flow||{})[k]; return f ? {d:f.d||[], n:f.n||[]} : null; }
+function flowNow(r){ const [k,sid]=flowRef(r); if (sid){ const x=subFind(subsOf(k),sid); return x ? {t:x.text, done:!!x.done} : null; } const x=itemByKey(k); return x ? {t:x.title, done:!!x.o.done} : null; }
+function flowPut(r, f){ const [k,sid]=flowRef(r), on=f.d.length||f.n.length; if (sid){ subMut(k, list=>{ const x=subFind(list,sid); if (x){ if (on) x.fl=f; else delete x.fl; } }); return; }
+  const L=layout(); L.flow=L.flow||{}; if (on) L.flow[k]=f; else delete L.flow[k]; keepLayout(L); if (!k.slice(2).startsWith('tmp')) saveLayout(L); }
+const flowCount = r => { const f=flowOf(r); return f && f.n.length ? `${f.n.length}개` : ''; };
+const flowSplit = v => String(v||'').split(/\s*(?:→|->)\s*|\s+>\s+/).map(x=>x.trim().slice(0,80)).filter(Boolean);
+const flowStep = (t, date) => Object.assign({id:subId(), t}, date?{date}:{});
+const flowPast = (f, t) => ((f&&f.d)||[]).concat([{t:String(t||'').slice(0,80), on:S.data.today}]).slice(-20);
+// 한 줄 요약: 맨 앞이 다음 업무, 끝낸 업무는 뒤로
+function flowStrip(r){ const f=flowOf(r); if (!f || !(f.d.length||f.n.length)) return ''; const c=f.d.length+1, all=c+f.n.length;
+  return `<button class="flow" data-flow="${esc(r)}" title="작업 흐름 보기" aria-label="작업 흐름 ${all}단계 중 ${c}단계"><b>${c}/${all}</b>${f.n.map((z,i)=>`<span>${c+1+i}. ${esc(z.t)}</span>`).join('')}${f.d.slice().reverse().map(z=>`<span class="fd">${ic('check',2.4)}<i>${esc(z.t)}</i></span>`).join('')}</button>`; }
+// 다음 업무를 새 할 일로 만들고 태그·프로젝트·고정·상위·중요도를 물려준다
+function flowGo(k, st, rest, wait){ const T=S.data.today, L=layout(), x=itemByKey(k), f=flowOf(k), date=st.date&&st.date>=T?st.date:T, id='tmp'+Date.now().toString(36)+'f', nk='s:'+id;
+  const rec={id, title:st.t, date, time:'', done:false, source:'user', createdAt:nowIso()}; S.data.schedules=(S.data.schedules||[]).concat([rec]); ensureDay(L);
+  L.flow=L.flow||{}; L.flow[nk]={d:flowPast(f, x&&x.title), n:rest||[]}; delete L.flow[k];
+  if ((L.tags||{})[k]) L.tags[nk]=L.tags[k].slice(); if ((L.parent||{})[k]) L.parent[nk]=L.parent[k]; if ((L.pins||[]).includes(k)) L.pins=L.pins.concat([nk]);
+  Object.keys(L.items||{}).forEach(b=>{ const i=(L.items[b]||[]).indexOf(k); if (i>=0) L.items[b].splice(i+1,0,nk); });
+  { const i=(L.day.keys||[]).indexOf(k); if (i>=0 && date<=T) L.day.keys.splice(i+1,0,nk); } keepLayout(L);
+  return {k:nk, p:addLater('schedule', rec, 'uiSaveSchedule', [{title:st.t, date, time:''}], null, wait)}; }
+function flowGoSub(k, sid, st, rest){ const nid=subId(), f=flowOf(k+'|'+sid);
+  subMut(k, list=>{ const put=a=>{ const i=a.findIndex(z=>z.id===sid); if (i<0) return a.some(z=>z.kids&&put(z.kids)); const y={id:nid, text:st.t, done:false, fl:{d:flowPast(f, a[i].text), n:rest||[]}}; if (st.date) y.date=st.date; delete a[i].fl; a.splice(i+1,0,y); return true; }; put(list); }); return nid; }
+async function flowUndo(k, nx, f){ const drop=nk=>{ const L=layout(), no=a=>Array.isArray(a)?a.filter(z=>z!==nk):a; if (L.flow) delete L.flow[nk]; L.pins=no(L.pins); ['tags','parent'].forEach(q=>{ if (L[q]) delete L[q][nk]; }); Object.keys(L.items||{}).forEach(b=>{ L.items[b]=no(L.items[b]); }); if (L.day) L.day.keys=no(L.day.keys);
+    S.data.schedules=(S.data.schedules||[]).filter(o=>'s:'+o.id!==nk); keepLayout(L); };
+  QP++; drop(nx.k); { const L=layout(); L.flow=L.flow||{}; L.flow[k]=f; keepLayout(L); } setTaskDone(k[0]==='t'?'todo':'schedule', k.slice(2), false); const y=window.scrollY; render(); window.scrollTo(0,y);
+  const nk=await nx.p; QP--; if (!nk) return; quick(()=>drop(nk), 'uiDelete', 'schedule', nk.slice(2)); saveLayout(layout()); }
+// 위젯처럼 앱 밖에서 끝낸 일에 다음 업무가 남아 있으면 이어 준다
+function flowCatch(){ if (QP || S.fcBusy || LD) return; const L=layout(), k=Object.keys(L.flow||{}).find(z=>{ const x=itemByKey(z), f=flowOf(z); return x && x.o.done && f.n.length; }); if (!k) return;
+  S.fcBusy=true; const f=flowOf(k); flowGo(k, f.n[0], f.n.slice(1)).p.finally(()=>{ S.fcBusy=false; }); if (!typing()) redraw(); }
+function flowSheet(r, focus){ const x=flowNow(r); if (!x) return; const f=flowOf(r)||{d:[],n:[]}, T=S.data.today, c=f.d.length+1, old=(x.done?f.d.concat([{t:x.t, on:T}]):f.d).slice().reverse(); S.fr=r;
+  const step=(z,i)=>{ const w=z.date?md(z.date):''; return `<div class="fst" data-litem="${esc(z.id)}"><span class="fno">${c+1+i}</span><input class="fin" data-fin="${esc(z.id)}" value="${esc(z.t)}" maxlength="80" aria-label="${c+1+i}번째 업무"><span class="stw fdt" title="날짜">${w?esc(w):ic('plan')}<input type="date" data-fdate="${esc(z.id)}" value="${esc(z.date||'')}" min="${T}" aria-label="${esc(z.t)} 날짜"></span><button class="tdm" data-fdel="${esc(z.id)}" aria-label="${esc(z.t)} 빼기">${ic('x')}</button>${f.n.length>1?`<span class="lgrip" title="끌어서 순서 바꾸기">${ic('grip')}</span>`:''}</div>`; };
+  openSheet(`<h3>${x.done?'다음 업무 잇기':'작업 흐름'}</h3>
+    ${x.done?'':`<div class="fbox"><div class="fst now"><span class="fno">${c}</span><span class="ft">${esc(x.t)}</span><span class="fw">지금</span></div><div data-lkind="flow">${f.n.map(step).join('')}</div></div>`}
+    <div class="form-row"><input id="fl-new" placeholder="다음 업무" maxlength="200" enterkeyhint="done" aria-label="다음 업무"><button class="btn" id="fl-add" style="flex:none">${x.done?'이어서 추가':'추가'}</button></div>
+    ${x.done?`<div class="cats" id="fl-days" style="margin:8px 0 12px">${[['오늘',0],['내일',1],['모레',2],['다음 주',7]].map(([l,n])=>`<button data-fday="${addDays(T,n)}" class="${n?'':'on'}">${l}</button>`).join('')}<input type="date" id="fl-date" value="${T}" min="${T}" aria-label="날짜"></div>`:'<div style="height:12px"></div>'}
+    ${old.length?`<div class="fbox"><h4>끝낸 업무</h4>${old.map(z=>`<div class="fst old"><span class="fno">${ic('check',2.4)}</span><span class="ft">${esc(z.t)}</span><span class="fw">${z.on===T?'오늘':z.on?md(z.on):''}</span></div>`).join('')}</div>`:''}
+    <div class="form-row"><button class="btn ghost" id="m-cancel">닫기</button></div>`); $('#sheet').style.maxHeight='86vh'; $('#sheet').style.overflow='auto'; if (x.done || focus) $('#fl-new').focus(); }
+function flowAdd(){ const r=S.fr, x=flowNow(r), ts=flowSplit($('#fl-new').value); if (!x || !ts.length) return;
+  if (!x.done){ const f=flowOf(r)||{d:[],n:[]}; f.n=f.n.concat(ts.map(t=>flowStep(t))).slice(0,20); flowPut(r,f); redrawBg(); flowSheet(r,true); return; }
+  const [k,sid]=flowRef(r), date=$('#fl-date').value||S.data.today, st=flowStep(ts[0],date), rest=ts.slice(1).map(t=>flowStep(t)); closeSheet();
+  if (sid){ if (date===S.data.today) delete st.date; flowGoSub(k,sid,st,rest); } else flowGo(k,st,rest);
+  redrawBg(); toast(date===S.data.today?'다음 업무로 이어졌어요':`${md(date)} 업무로 이어졌어요`); }
+const redrawBg = () => { const y=window.scrollY; render(); window.scrollTo(0,y); };
+function flowEdit(fn){ const f=flowOf(S.fr); if (!f) return; const g=JSON.parse(JSON.stringify(f)); fn(g); flowPut(S.fr,g); redrawBg(); }
 // 「완료한 일」 기록: 할 일·일정(시트의 완료 행) + 하위 항목·프로젝트 할 일(L.subs). 날짜는 완료한 날, 모르면 일정 날짜
 function doneEntries(){ const L=layout(), T=S.data.today, day=iso=>{ const d=new Date(iso); return isNaN(d)?'':new Date(d.getTime()+9*36e5).toISOString().slice(0,10); }, log={}, out=[], seen=new Set();
   Object.keys(L.doneLog||{}).forEach(d=>L.doneLog[d].forEach(x=>{ if (!log[x.k] || log[x.k].d<d) log[x.k]={d, t:x.t}; }));
-  const add=(k,o,title)=>{ if (!o.done) return; seen.add(k); const p=projOfKey(k)[0]; out.push({k, title, at:o.doneAt||'', d:(o.doneAt&&day(o.doneAt))||(log[k]||{}).d||(o.date&&o.date<=T?o.date:'')||'', meta:p?p.name:'', done:`${k[0]==='s'?'schedule':'todo'}:${o.id}`}); };
+  const add=(k,o,title)=>{ if (!o.done) return; seen.add(k); const p=projOfKey(k)[0]; out.push({k, title, at:o.doneAt||'', d:(o.doneAt&&day(o.doneAt))||(log[k]||{}).d||(o.date&&o.date<=T?o.date:'')||'', meta:p?p.name:'', done:`${k[0]==='s'?'schedule':'todo'}:${o.id}`, ref:k}); };
   (S.data.schedules||[]).forEach(o=>add('s:'+o.id,o,o.title)); (S.data.todos||[]).forEach(o=>add('t:'+o.id,o,o.text));
   Object.keys(log).forEach(k=>{ if (!seen.has(k) && !itemByKey(k)) out.push({k, title:log[k].t, d:log[k].d, at:'', meta:''}); });   // 원래 일은 지워졌지만 끝낸 기록은 남김
-  Object.keys(L.subs||{}).forEach(k=>{ const x=k[0]==='p'?null:itemByKey(k), p=k[0]==='p'&&(L.projects||[]).find(z=>'p:'+z.id===k), par=p?p.name:x?x.title:''; subWalk(L.subs[k], z=>{ if (z.done) out.push({k:k+z.id, title:z.text, d:z.doneAt||'', at:'', meta:par, sub:`${k}|${z.id}`}); }); });
+  Object.keys(L.subs||{}).forEach(k=>{ const x=k[0]==='p'?null:itemByKey(k), p=k[0]==='p'&&(L.projects||[]).find(z=>'p:'+z.id===k), par=p?p.name:x?x.title:''; subWalk(L.subs[k], z=>{ if (z.done) out.push({k:k+z.id, title:z.text, d:z.doneAt||'', at:'', meta:par, sub:`${k}|${z.id}`, ref:`${k}|${z.id}`}); }); });
   return out.sort((a,b)=>b.d.localeCompare(a.d) || b.at.localeCompare(a.at)); }
 function viewDone(){ const all=doneEntries(), max=S.doneMax||60, list=all.slice(0,max), T=S.data.today; let h='', cur=null;
   list.forEach((x,i)=>{ if (x.d!==cur){ if (cur!==null) h+='</div>'; cur=x.d; const n=all.filter(z=>z.d===cur).length; h+=`<div class="lh"><h2>${cur===T?'오늘':cur===addDays(T,-1)?'어제':cur?`${+cur.slice(0,4)!==+T.slice(0,4)?cur.slice(0,4)+'. ':''}${md(cur)}`:'날짜 기록 없음'}</h2><span>${n}개</span></div><div class="lcard">`; }
-    h+=`<div class="tdrow drow">${x.done?`<input type="checkbox" class="chk" data-done="${esc(x.done)}" checked aria-label="${esc(x.title)} 되돌리기">`:x.sub?`<input type="checkbox" class="chk subchk" data-sub="${esc(x.sub)}" checked aria-label="${esc(x.title)} 되돌리기">`:`<span class="dck">${ic('check',2.4)}</span>`}<span class="tdt"><span class="tdtx">${esc(x.title)}</span>${x.meta?`<span class="tdmeta">${esc(x.meta)}</span>`:''}</span></div>`; });
+    h+=`<div class="tdrow drow">${x.done?`<input type="checkbox" class="chk" data-done="${esc(x.done)}" checked aria-label="${esc(x.title)} 되돌리기">`:x.sub?`<input type="checkbox" class="chk subchk" data-sub="${esc(x.sub)}" checked aria-label="${esc(x.title)} 되돌리기">`:`<span class="dck">${ic('check',2.4)}</span>`}<span class="tdt"><span class="tdtx">${esc(x.title)}</span>${x.meta?`<span class="tdmeta">${esc(x.meta)}</span>`:''}</span>${x.ref&&x.d>=addDays(T,-7)?`<button class="dnb" data-flow="${esc(x.ref)}" aria-label="${esc(x.title)} 다음 업무 잇기">잇기${ic('next',2.2)}</button>`:''}</div>`; });
   return `<div class="mpage">${h?h+'</div>':'<div class="lcard"><div class="tdempty">아직 끝낸 일이 없어요</div></div>'}${all.length>max?`<div class="lcard"><button class="morerow" id="done-more">이전 기록 더 보기</button></div>`:''}<div class="faint" style="margin:0 4px">동그라미를 누르면 다시 목록으로 돌아가요</div></div>`; }
 function treeRows(roots, o, shown){ const out=[]; const walk=(x,d)=>{ if (shown.has(x.k) || (o.live && x.o.done)) return; shown.add(x.k); out.push(tdRow(x, Object.assign({}, o, {depth:d, car:o.carSet && o.carSet.has(x.k)}))); if (d<3) childrenOf(x.k).forEach(c=>walk(c,d+1)); };
   roots.forEach(x=>walk(x,0)); return out.join(''); }
@@ -1264,6 +1318,7 @@ function ensureDay(L){ const T=S.data.today; if (L.day && L.day.date===T) return
   const old=L.day, carried = old && old.date ? dayItems(L, old, old.date).filter(x=>!x.o.done).map(x=>x.k) : [];
   L.day={date:T, keys:carried.slice(), carried, hidden:[]};
   if (L.doneLog){ const cut=addDays(T,-14); Object.keys(L.doneLog).forEach(d=>{ if (d<cut) delete L.doneLog[d]; }); }
+  if (L.flow && (S.data.schedules||[]).length){ const old=new Date(Date.now()-30*864e5).toISOString(); Object.keys(L.flow).forEach(k=>{ const x=itemByKey(k); if (!k.slice(2).startsWith('tmp') && (!x || (x.o.done && x.o.doneAt && x.o.doneAt<old))) delete L.flow[k]; }); }   // 지웠거나 끝난 지 한 달 넘은 흐름은 비운다
   return true; }
 function logDone(L, k, title, v){ const T=S.data.today; L.doneLog=L.doneLog||{}; const a=(L.doneLog[T]||[]).filter(x=>x.k!==k); if (v) a.push({k, t:String(title||'').slice(0,80)}); if (a.length) L.doneLog[T]=a; else delete L.doneLog[T]; }
 const TD_MAX = 5;   // 금일 체크리스트는 중요한 것만 적게: 처음엔 5개까지
@@ -1283,6 +1338,7 @@ function viewToday(){
   if (ensureDay(L)){ keepLayout(L); saveLayout(L); }
   { const sh=new Set(); treeRows(todayTree(L), {grip:1, today:1}, sh); S._tdKeys = sh; }
   S._qOf = {}; cb.out.forEach(o=>o.list.forEach(x=>{ S._qOf[x.k]=o.b.id; })); cb.late.forEach(x=>{ S._qOf[x.k]='late'; });
+  setTimeout(flowCatch,0);
   const P=periods(), pn=id=>P.find(p=>p.id===id), tl=[...S._tdKeys].map(itemByKey).filter(x=>!x.o.done), dn=doneEntries().filter(x=>x.d===d.today).length;
   const late=(d.schedules||[]).filter(o=>!o.done && o.date && o.date<d.today).sort((a,b)=>a.date.localeCompare(b.date)).map(o=>itemByKey('s:'+o.id));
   const n={today:tl.length, tmr:pn('tmr').list.length, week:pn('week').list.length, late:late.length, proj:(L.projects||[]).filter(p=>!p.done).length, all:checkItems().length};
@@ -1312,25 +1368,26 @@ function tdKeysAdd(L, k){ ensureDay(L); L.day.keys=(L.day.keys||[]).filter(x=>x!
 function remapKey(L, from, to){ if (!from || !to || from===to) return; const sw=a=>Array.isArray(a)?a.map(k=>k===from?to:k):a;
   if (L.day){ L.day.keys=sw(L.day.keys); L.day.carried=sw(L.day.carried); L.day.hidden=sw(L.day.hidden); } L.pins=sw(L.pins);
   Object.keys(L.items||{}).forEach(b=>{ L.items[b]=sw(L.items[b]); });
-  ['tags','subs','auto'].forEach(f=>{ if (L[f] && L[f][from]!==undefined){ L[f][to]=L[f][from]; delete L[f][from]; } });
+  ['tags','subs','auto','flow'].forEach(f=>{ if (L[f] && L[f][from]!==undefined){ L[f][to]=L[f][from]; delete L[f][from]; } });
   if (L.parent){ if (L.parent[from]!==undefined){ L.parent[to]=L.parent[from]; delete L.parent[from]; } Object.keys(L.parent).forEach(c=>{ if (L.parent[c]===from) L.parent[c]=to; }); } }
 // 서버에 저장(느림)하는 동안 임시 항목으로 바로 보여 주고, 응답이 오면 진짜 id 로 바꾼다
-function addLater(kind, rec, fn, args, after){
+function addLater(kind, rec, fn, args, after, wait){
   const tmpKey=(kind==='schedule'?'s:':'t:')+rec.id; QP++;
-  (async()=>{ try { const d=await call(fn, ...args); const list=kind==='schedule'?(d.schedules||[]):(d.todos||[]), txt=kind==='schedule'?rec.title:rec.text;
+  return (async()=>{ try { if (wait && !(await wait)){ QP--; return null; } const d=await call(fn, ...args); const list=kind==='schedule'?(d.schedules||[]):(d.todos||[]), txt=kind==='schedule'?rec.title:rec.text;
       const real=list.filter(x=>(kind==='schedule'?x.title:x.text)===txt && (kind!=='schedule' || x.date===rec.date)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0];
       const L=layout(); if (real){ remapKey(L, tmpKey, (kind==='schedule'?'s:':'t:')+real.id); if (after) after(L, (kind==='schedule'?'s:':'t:')+real.id); }
       d.uiset=Object.assign({}, d.uiset||{}, {checklist:L}); if (real) saveLayout(L);
       if (real) (S._tmpIds=S._tmpIds||{})[rec.id]=real.id;
       QP--; if (!QP){ S.data=d; const mp=S._tmpIds||{}; S._tmpIds={}; if (typing()) Object.keys(mp).forEach(t=>document.querySelectorAll('.tdrow.pending').forEach(r=>{ if (r.dataset.k.slice(2)===t) r.outerHTML=r.outerHTML.split(t).join(mp[t]).replace(' pending',''); }));   // 이어서 적는 중이면 화면을 새로 그리지 않고(한글 입력 보호) 저장된 줄만 진하게
-        if (!typing() && !$('#sheetBg').classList.contains('show')){ const y=window.scrollY; render(); window.scrollTo(0,y); } } }
-    catch(e){ QP--; toast('저장 실패 · 다시 불러올게요'); try{ S.data=await call('uiLoad'); render(); }catch(_){} } })(); }
-function tdAdd(inp){ const v=(inp.value||'').trim(); if (!v) return; const T=S.data.today, di=$('#td-date'), date=(di && di.value) || T;
+        if (!typing() && !$('#sheetBg').classList.contains('show')){ const y=window.scrollY; render(); window.scrollTo(0,y); } }
+      return real ? (kind==='schedule'?'s:':'t:')+real.id : null; }
+    catch(e){ QP--; toast('저장 실패 · 다시 불러올게요'); try{ S.data=await call('uiLoad'); render(); }catch(_){} return null; } })(); }
+function tdAdd(inp){ const steps=flowSplit(inp.value), v=steps.length>1?steps[0]:(inp.value||'').trim(); if (!v) return; const T=S.data.today, di=$('#td-date'), date=(di && di.value) || T;
   inp.value=''; S.tdDate=date; S.tdOpen=true;
   const rec={id:'tmp'+Date.now().toString(36), title:v, date, time:'', done:false, source:'user', createdAt:nowIso()};
-  S.data.schedules=(S.data.schedules||[]).concat([rec]);
+  S.data.schedules=(S.data.schedules||[]).concat([rec]); if (steps.length>1){ const L=layout(); (L.flow=L.flow||{})['s:'+rec.id]={d:[], n:steps.slice(1).map(t=>flowStep(t))}; keepLayout(L); }
   { const y=window.scrollY; render(); window.scrollTo(0,y); } const i=$('#td-new'); if (i) i.focus();
-  toast(date===T ? '추가했어요' : `${md(date)}에 추가 · 날짜가 되면 자동으로 옮겨져요`);
+  toast(steps.length>1 ? `${steps.length}단계로 이었어요` : date===T ? '추가했어요' : `${md(date)}에 추가 · 날짜가 되면 자동으로 옮겨져요`);
   addLater('schedule', rec, 'uiSaveSchedule', [{title:v, date, time:''}]); }
 function stSaveEdit(inp){ const v=inp.dataset.stin, i=v.indexOf('|'), k=v.slice(0,i), id=v.slice(i+1), txt=(inp.value||'').trim(); delete inp.dataset.stin;
   const x=subFind(subsOf(k), id); if (x && txt && txt!==x.text){ subMut(k, list=>{ const y=subFind(list,id); if (y) y.text=txt; }); toast('수정했어요'); }
@@ -1440,7 +1497,7 @@ function projSave(L){ keepLayout(L); const y=window.scrollY; render(); window.sc
 function subRefresh(k){ const y=window.scrollY; const keepFocus=document.activeElement && document.activeElement.dataset && document.activeElement.dataset.subnew;
   if ($('#sheetBg').classList.contains('show') && $('#subpart')){ const part=$('#subpart'); const tmp=document.createElement('div'); tmp.innerHTML=subSheetPart(k); part.replaceWith(tmp.querySelector('#subpart')); }
   render(); window.scrollTo(0,y); if (keepFocus){ const i=document.querySelector(`.subnew[data-subnew="${CSS.escape(keepFocus)}"]`); if (i) i.focus(); } }
-function subAdd(k, inp){ const v=(inp.value||'').trim(); if (!v) return; const list=subsOf(k).concat([{id:subId(), text:v, done:false}]);
+function subAdd(k, inp){ const steps=flowSplit(inp.value), v=steps.length>1?steps[0]:(inp.value||'').trim(); if (!v) return; const list=subsOf(k).concat([Object.assign({id:subId(), text:v, done:false}, steps.length>1?{fl:{d:[], n:steps.slice(1).map(t=>flowStep(t))}}:{})]);
   inp.value=''; S.subOpen=S.subOpen||{}; S.subOpen[k]=true; setSubs(k, list); subRefresh(k); }
 function tagSheetPart(key){ S.sheetTags = ((layout().tags||{})[key]||[]).slice(); S.tnewOpen=false; S.tnewName='';
   return `<div class="faint" style="margin-top:10px">🏷️ 태그 (최대 3개 · 누르면 달기/빼기 · 이름·색·삭제는 체크리스트 ✏️ → 🏷️ 태그 관리)</div><div id="tagpick"></div>`; }
@@ -1476,7 +1533,7 @@ function ckRow(x, drag){
   const meta = x.type==='schedule' ? ` <span class="meta">· ${md(o.date)}${o.time?' '+esc(o.time):''}${o.gcalId?' 📅':''}${o.recurring?' 🔁':''}</span>` : '';
   return `<div class="ck" data-ck="${esc(x.k)}">${drag==='pad'?'<span class="grip off"></span>':drag?'<span class="grip" title="끌어서 옮기기">⠿</span>':''}
     <input type="checkbox" class="chk" data-done="${x.type}:${esc(o.id)}">
-    <div class="body" title="눌러서 편집" ${x.type==='schedule'?`data-edit-s="${esc(o.id)}"`:`data-edit-t="${esc(o.id)}"`}>${dTag(x.date)}<span class="tt" data-tdedit="${esc(x.k)}" title="눌러서 바로 고치기">${linkify(title)}</span>${t3badge(x.k)}${meta}</div>${tagPills(x.k)}${subsBlock(x.k)}</div>`;
+    <div class="body" title="눌러서 편집" ${x.type==='schedule'?`data-edit-s="${esc(o.id)}"`:`data-edit-t="${esc(o.id)}"`}>${dTag(x.date)}<span class="tt" data-tdedit="${esc(x.k)}" title="눌러서 바로 고치기">${linkify(title)}</span>${t3badge(x.k)}${meta}</div>${tagPills(x.k)}${flowStrip(x.k)}${subsBlock(x.k)}</div>`;
 }
 function tagPills(k){ const ids=(layout().tags||{})[k]||[], defs=tagDefs(); const ts=ids.map(id=>defs.find(t=>t.id===id)).filter(Boolean);
   return ts.length ? `<span class="ctags">${ts.map(t=>tagPill(t, `data-ctag="${t.id}" title="이 태그만 보기"`, S.ckTag===t.id)).join('')}</span>` : ''; }
@@ -2300,6 +2357,10 @@ document.addEventListener('click', async e => {
   if (t.id==='ge-save'){ if (await galCall('uiGalleryEdit', [ds.post, {date:$('#ge-date').value, area:$('#ge-area').value}], '저장했어요')) galPostSheet(ds.post); return; }
   if (ds.gpdel){ if (!confirm('이 사진을 뺄까요? (드라이브 휴지통으로 가요)')) return; S.galEditOpen=true; if (await galCall('uiGalleryDeletePhoto', [ds.gpdel], '뺐어요')) galPostSheet(S.galOpen); return; }
   if (t.id==='ge-del'){ if (!confirm('이 게시물을 지울까요? 사진은 드라이브 휴지통으로 가요(30일 안에 되살릴 수 있어요).')) return; closeSheet(); await galCall('uiGalleryDelete', [ds.post], '지웠어요'); render(); return; }
+  if (ds.flow){ flowSheet(ds.flow); return; }
+  if (t.id==='fl-add'){ flowAdd(); return; }
+  if (ds.fdel){ flowEdit(f=>{ f.n=f.n.filter(z=>z.id!==ds.fdel); }); flowSheet(S.fr); return; }
+  if (ds.fday){ $('#fl-date').value=ds.fday; t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b===t)); return; }
   if (ds.stmenu){ const i=ds.stmenu.indexOf('|'); subMenu(ds.stmenu.slice(0,i), ds.stmenu.slice(i+1)); return; }
   if ((ds.subkid || ds.subdel) && t.closest('.stmenu')) closeSheet();
   if (ds.subtime){ const i=ds.subtime.indexOf('|'); subTimeSheet(ds.subtime.slice(0,i), ds.subtime.slice(i+1)); return; }
@@ -2621,6 +2682,9 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', async e => {
   if (e.target.classList && e.target.classList.contains('subchk')){ const v=e.target.dataset.sub, i=v.indexOf('|'), k=v.slice(0,i), sid=v.slice(i+1);
     setSubDone(k, sid, e.target.checked, e.target); return; }
+  if (e.target.dataset.fin){ const v=e.target.value.trim().slice(0,80); if (v) flowEdit(f=>{ const z=f.n.find(q=>q.id===e.target.dataset.fin); if (z) z.t=v; }); return; }
+  if (e.target.dataset.fdate){ const v=e.target.value, id=e.target.dataset.fdate; flowEdit(f=>{ const z=f.n.find(q=>q.id===id); if (z){ if (v) z.date=v; else delete z.date; } }); flowSheet(S.fr); return; }
+  if (e.target.id==='fl-date'){ document.querySelectorAll('#fl-days button').forEach(b=>b.classList.toggle('on', b.dataset.fday===e.target.value)); return; }
   if (e.target.id==='td-date'){ S.tdDate=e.target.value; tdPills(); return; }
   if (e.target.id==='gal-files'){ const files=[...e.target.files]; e.target.value=''; addGalFiles(files); return; }
   const t=e.target, ds=t.dataset;
@@ -2707,6 +2771,8 @@ document.addEventListener('keydown', e => { if (e.target.id==='memo-in' && e.key
 WIDE.addEventListener('change', () => render()); WIDE3.addEventListener('change', () => render());
 document.getElementById('chat-in').addEventListener('input', e => { e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'; });
 document.addEventListener('keydown', e => { const d=e.target.dataset||{}; if (e.isComposing) return;
+  if (e.key==='Enter' && e.target.id==='fl-new'){ e.preventDefault(); flowAdd(); return; }
+  if (e.key==='Enter' && d.fin){ e.preventDefault(); e.target.blur(); return; }
   if (e.key==='Enter' && e.target.id==='td-new'){ e.preventDefault(); tdAdd(e.target); return; }
   if (d.tdin && e.key==='Enter'){ e.preventDefault(); tdSaveEdit(e.target); return; }
   if (d.prin && e.key==='Enter'){ e.preventDefault(); prSaveEdit(e.target); return; }
