@@ -197,7 +197,7 @@ async function speak() {
 
 async function askKey() {
   for (;;) {
-    const a = new Alert(); a.title = '앱 비밀번호'; a.message = '브리핑 앱에 넣는 비밀번호예요. 이 아이폰의 키체인에만 저장해요.';
+    const a = new Alert(); a.title = '앱 비밀번호'; a.message = '체크리스트 앱에 넣는 비밀번호예요. 이 아이폰의 키체인에만 저장해요.';
     a.addSecureTextField('비밀번호', ''); a.addAction('연결'); a.addCancelAction('취소');
     if (await a.presentAlert() === -1) return false;
     const v = a.textFieldValue(0).trim(); if (!v) continue;
@@ -217,7 +217,7 @@ if (config.runsInWidget) {
 } else if (Keychain.contains(KEY) || await askKey()) {
   if ((args.queryParameters || {}).voice) await speak(); else {
   const a = new Alert(); a.title = '금일 체크리스트 위젯'; a.message = '연결됐어요. 홈 화면에 Scriptable 위젯을 추가하고 이 스크립트를 골라 주세요.';
-  ['말로 추가', '특대형 미리보기', '중간 크기 미리보기', '큰 크기 미리보기', '브리핑 앱 열기', '비밀번호 다시 넣기'].forEach(x => a.addAction(x)); a.addCancelAction('닫기');
+  ['말로 추가', '특대형 미리보기', '중간 크기 미리보기', '큰 크기 미리보기', '체크리스트 앱 열기', '비밀번호 다시 넣기'].forEach(x => a.addAction(x)); a.addCancelAction('닫기');
   const i = await a.presentSheet();
   if (i === 0) await speak();
   if (i === 1) {
