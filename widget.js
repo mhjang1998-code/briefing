@@ -67,14 +67,14 @@ function head(w, list, err, label, value) {
   icon(rf, 'arrow.clockwise', 12, SUB); if (rf.setAction) rf.setAction('새로고침', { id: 'refresh' });
 }
 function draw(list, err, fam) {
-  const open = list.items.filter(x => !x.done), all = open.concat(list.items.filter(x => x.done)), doneN = all.length - open.length, n = list.counts || {};
-  if (/^accessory/.test(fam)) return lock(open, doneN, all.length, fam);
+  const open = list.items.filter(x => !x.done), all = open, gone = list.doneToday || 0, n = list.counts || {};   // 끝낸 일은 목록에서 바로 사라진다
+  if (/^accessory/.test(fam)) return lock(open, gone, open.length + gone, fam);
   const w = base(), d = new Date(list.today + 'T00:00:00'), day = `${d.getMonth() + 1}/${d.getDate()} ${'일월화수목금토'[d.getDay()]}`;
   w.setPadding(13, 14, 11, 14);
   if (fam === 'small') {                                             // 남은 개수 + 다음 할 일 하나(바로 체크)
     head(w, list, '', '오늘', ''); w.addSpacer(2);
     text(w, String(open.length), Font.boldSystemFont(40), INK); w.addSpacer();
-    if (open.length) row(w, open[0], list.today, true); else text(w, all.length ? '모두 끝냈어요' : '할 일이 없어요', Font.systemFont(14), SUB);
+    if (open.length) row(w, open[0], list.today, true); else text(w, gone ? '모두 끝냈어요' : '할 일이 없어요', Font.systemFont(14), SUB);
     text(w, n.tmr ? `내일 ${n.tmr}개` : ' ', Font.systemFont(12), SUB); return w;
   }
   const big = fam !== 'medium', rows = fam === 'large' ? 8 : fam === 'medium' ? 4 : 14, more = open.length - rows;
@@ -88,8 +88,8 @@ function draw(list, err, fam) {
     });
     w.addSpacer(9);
   }
-  head(w, list, err, `오늘 ${day}`, all.length ? `${doneN}/${all.length}` : ''); w.addSpacer(2);
-  if (!all.length) { w.addSpacer(); text(w, '오늘 할 일이 없어요', Font.systemFont(14), SUB); w.addSpacer(); return w; }
+  head(w, list, err, `오늘 ${day}`, gone ? `${gone}개 완료` : ''); w.addSpacer(2);
+  if (!all.length) { w.addSpacer(); text(w, gone ? '오늘 할 일을 모두 끝냈어요' : '오늘 할 일이 없어요', Font.systemFont(14), SUB); w.addSpacer(); return w; }
   all.slice(0, rows).forEach(x => row(w, x, list.today, false));
   if (big && more > 0) text(w, `${more}개 더 있어요`, Font.systemFont(12), SUB);
   w.addSpacer(); return w;

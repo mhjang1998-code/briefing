@@ -33,7 +33,7 @@ const SCHEMA = {
     ['createdAt', '작성시각'], ['seen', '확인']] },
   schedules: { sheet: '일정', key: 'id', bools: ['done', 'recurring'], cols: [
     ['id', 'id'], ['title', '제목'], ['date', '날짜'], ['time', '시간'], ['done', '완료'], ['source', '출처'],
-    ['memoId', '메모id'], ['note', '비고'], ['createdAt', '작성시각'], ['gcalId', '구글캘린더id'], ['recurring', '반복']] },
+    ['memoId', '메모id'], ['note', '비고'], ['createdAt', '작성시각'], ['gcalId', '구글캘린더id'], ['recurring', '반복'], ['doneAt', '완료시각']] },
   todos: { sheet: '할일', key: 'id', bools: ['done'], cols: [
     ['id', 'id'], ['text', '내용'], ['done', '완료'], ['source', '출처'], ['memoId', '메모id'],
     ['createdAt', '작성시각'], ['doneAt', '완료시각']] },
@@ -53,7 +53,7 @@ const SCHEMA = {
 const CATEGORIES = ['일정', '할 일', '분석', '결정', '생각', '기타'];
 const DEFAULT_DOMAINS = ['금융', '부동산', '인사이트', '전공', '사업', '기타'];
 const TABS = ['today', 'memo', 'plan', 'history', 'watch', 'manage'];
-const SCHEMA_VERSION = 'v10';
+const SCHEMA_VERSION = 'v11';
 const CAL_PAST = 35, CAL_FUTURE = 120;   // 구글 캘린더와 맞추는 기간(일)
 const DEFAULT_SEEDS = ['전공', '영어', '금융', '부동산', '연애', '통제'];
 const SEED_MAX = 3;
@@ -1038,8 +1038,7 @@ function uiSetDone(key, type, id, done) {
     const name = type === 'todo' ? 'todos' : 'schedules';
     const o = findBy_(name, 'id', id);
     if (!o) return;
-    const patch = { done: !!done };
-    if (name === 'todos') patch.doneAt = done ? nowIso_() : '';
+    const patch = { done: !!done, doneAt: done ? nowIso_() : '' };
     patchRow_(name, o._row, patch);
     if (name === 'schedules') calApply_(id);
   });
@@ -1107,7 +1106,10 @@ function todayList_() {
     if (d < T) counts.late++; else if (d === T || shown['s:' + o.id]) return;
     else if (d === tm) counts.tmr++; else if (d <= sun) counts.week++;
   });
-  return { today: T, items, counts };
+  let doneToday = dn.filter(k => { const x = c.item(k); return !x || x.o.done; }).length; const subDone = a => (a || []).forEach(z => { if (z.done && z.doneAt === T) doneToday++; subDone(z.kids); });
+  Object.keys(L.subs || {}).forEach(k => subDone(L.subs[k]));
+  // 끝낸 일은 목록에서 바로 뺀다(기록은 시트와 앱 「완료한 일」에 남음). 오늘 끝낸 개수만 같이 보낸다
+  return { today: T, items: items.filter(x => !x.done), doneToday, counts };
 }
 function uiToday(key) { checkKey_(key); calSync_(false); return todayList_(); }
 function uiTodayDone(key, k, done) {
@@ -1117,7 +1119,7 @@ function uiTodayDone(key, k, done) {
     if (!o) throw new Error('이미 지워진 항목이에요.');
     const T = today_(), L = jsonSetting_(UI_SETTINGS.checklist, null);
     if (L) rollDay_(L, T);           // 완료 표시 전에 넘겨야 방금 체크한 일이 오늘 목록에 남는다
-    patchRow_(name, o._row, isS ? { done } : { done, doneAt: done ? nowIso_() : '' });
+    patchRow_(name, o._row, { done, doneAt: done ? nowIso_() : '' });
     if (L) {
       const a = ((L.doneLog = L.doneLog || {})[T] || []).filter(x => x.k !== k);
       if (done) a.push({ k, t: String(isS ? o.title : o.text).slice(0, 80) });
