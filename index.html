@@ -1243,7 +1243,7 @@ function viewToday(){
   const head=(t,s,btn)=>`<div class="lh"><h2>${t}</h2><span>${s||''}</span>${btn||''}</div>`, card=h=>`<div class="lcard">${h}</div>`, none=t=>`<div class="tdempty">${t}</div>`;
   const projs=()=>head('프로젝트','','<button class="lhb" id="proj-add">새 프로젝트</button>')+projBox(L);
   let body='';
-  if (v==='today') body=head('오늘', dn?`<button class="dnb" id="done-open">오늘 ${dn}개 완료${ic('next',2.2)}</button>`:'', (L.day.manual?'<button class="lhb" id="td-auto" title="고정 → 오늘 → 나머지 순서로 되돌리기">자동 순서</button>':'')+'<button class="lhb" id="td-pick">가져오기</button>')+todayBox(L);
+  if (v==='today') body=head('오늘', dn?`<button class="dnb" id="done-open">${dn}개 완료${ic('next',2.2)}</button>`:'', (L.day.manual?'<button class="lhb" id="td-auto" title="고정 → 오늘 → 나머지 순서로 되돌리기">자동 순서</button>':'')+'<button class="lhb" id="td-pick">가져오기</button>')+todayBox(L);
   else if (v==='tmr') body=head('내일', md(addDays(d.today,1)))+card((periodRows(P,'tmr')||none('내일 할 일이 없어요'))+tdAddBox(addDays(d.today,1)));
   else if (v==='week'){ const rest=P.filter(p=>p.id!=='tmr' && p.hi>p.lo).map(p=>[p,periodRows(P,p.id)]);
     body=rest.filter(([p,h])=>h||p.id==='week').map(([p,h])=>head(p.name, `${md(addDays(p.lo,1))} ~ ${md(p.hi)}`)+card(h||none('이번 주에 남은 일이 없어요'))).join('') || head('이번 주')+card(none('이번 주에 남은 일이 없어요'));
