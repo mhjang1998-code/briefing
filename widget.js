@@ -86,6 +86,23 @@ function bar(w) {
     text(x, name, Font.semiboldSystemFont(13), col); x.addSpacer();
   });
 }
+// 세로 특대형(iOS 27 · 홈 화면 한 페이지): 위는 마이크, 아래는 체크리스트
+const XL = 'extraLargePortrait';
+function xlRows() { const h = Device.screenSize().height, H = h < 700 ? 500 : h < 830 ? 535 : h < 900 ? 550 : 590; return Math.floor((H - 134) / 30); }   // 화면 크기별 위젯 높이에 맞춘 줄 수
+function drawXL(w, list, err, open, gone, label) {
+  w.setPadding(14, 16, 12, 16);
+  const b = w.addStack(); b.spacing = 8; b.size = new Size(0, 54);
+  const m = b.addStack(); m.centerAlignContent(); m.size = new Size(0, 54); m.cornerRadius = 17; m.backgroundColor = new Color('#0071e3'); m.url = voiceUrl();
+  m.addSpacer(); icon(m, 'mic.fill', 22, Color.white()); m.addSpacer(8); text(m, '말로 추가', Font.semiboldSystemFont(18), Color.white()); m.addSpacer();
+  const t = b.addStack(); t.centerAlignContent(); t.size = new Size(64, 54); t.cornerRadius = 17; t.backgroundColor = C('#f2f2f7', '#2c2c2e'); t.url = TALK;   // Claude와 바로 음성 대화
+  t.addSpacer(); icon(t, 'waveform', 22, BLUE); t.addSpacer();
+  w.addSpacer(12); head(w, list, err, label, gone ? `${gone}개 완료` : ''); w.addSpacer(4);
+  const rows = xlRows();
+  if (!open.length) { w.addSpacer(); text(w, gone ? '오늘 할 일을 모두 끝냈어요' : '오늘 할 일이 없어요', Font.systemFont(16), SUB); }
+  open.slice(0, rows).forEach(x => row(w, x, list.today, false, true));
+  if (open.length > rows) text(w, `${open.length - rows}개 더 있어요`, Font.systemFont(13), SUB);
+  w.addSpacer(); return w;
+}
 // 작은 위젯을 마이크 버튼 하나로 쓰기: 위젯 편집 → Parameter 에 「음성」
 function micWidget() {
   const w = new ListWidget(); w.backgroundColor = new Color('#0071e3'); w.url = voiceUrl();
@@ -96,6 +113,7 @@ function draw(list, err, fam) {
   const open = list.items.filter(x => !x.done), all = open, gone = list.doneToday || 0, n = list.counts || {};   // 끝낸 일은 목록에서 바로 사라진다
   if (/^accessory/.test(fam)) return lock(open, gone, open.length + gone, fam);
   const w = base(), d = new Date(list.today + 'T00:00:00'), day = `${d.getMonth() + 1}/${d.getDate()} ${'일월화수목금토'[d.getDay()]}`;
+  if (fam === XL) return drawXL(w, list, err, open, gone, `오늘 ${day}`);
   w.setPadding(12, 14, 11, 14);
   if (fam === 'small') {                                             // 남은 개수 + 다음 할 일 하나(바로 체크)
     head(w, list, '', '오늘', ''); w.addSpacer(2);
@@ -121,18 +139,18 @@ function draw(list, err, fam) {
   w.addSpacer(); bar(w); return w;
 }
 function icon(st, name, size, color) { const s = SFSymbol.named(name); s.applyFont(Font.systemFont(size)); const i = st.addImage(s.image); i.imageSize = new Size(size, size); i.tintColor = color; return i; }
-function row(w, x, today, small) {
-  const r = w.addStack(); r.centerAlignContent(); r.size = new Size(0, 25);
-  const c = r.addStack(); c.centerAlignContent(); c.size = new Size(30, 25);           // 동그라미 둘레까지 눌리게 넓게
-  icon(c, x.done ? 'checkmark.circle.fill' : 'circle', 18, x.done ? BLUE : SUB); c.addSpacer();
+function row(w, x, today, small, xl) {
+  const h = xl ? 30 : 25, r = w.addStack(); r.centerAlignContent(); r.size = new Size(0, h);
+  const c = r.addStack(); c.centerAlignContent(); c.size = new Size(xl ? 34 : 30, h);           // 동그라미 둘레까지 눌리게 넓게
+  icon(c, x.done ? 'checkmark.circle.fill' : 'circle', xl ? 21 : 18, x.done ? BLUE : SUB); c.addSpacer();
   if (c.setAction) c.setAction(`${x.title} ${x.done ? '완료 취소' : '완료'}`, { id: `done|${x.done ? 0 : 1}|${x.k}` });
   if (x.star) { icon(r, 'star.fill', 11, C('#f08c00', '#ffb340')); r.addSpacer(4); }   // 말로 추가했고 아직 확인 안 한 일
   const t = r.addText((x.depth && !small ? '└ ' : '') + x.title);
-  t.font = Font.systemFont(14); t.textColor = x.done ? SUB : INK; t.lineLimit = 1; if (x.done) t.textOpacity = 0.6;
+  t.font = Font.systemFont(xl ? 16 : 14); t.textColor = x.done ? SUB : INK; t.lineLimit = 1; if (x.done) t.textOpacity = 0.6;
   r.addSpacer();
   const late = !x.done && x.date && x.date < today ? days(x.date, today) : 0;
   const tag = late ? `${late}일 지남` : x.date === today && x.time ? x.time : x.date > today ? `D-${days(today, x.date)}` : '';
-  if (tag && !small) { const b = r.addStack(); b.size = new Size(50, 25); b.centerAlignContent(); b.addSpacer(); const g = b.addText(tag); g.font = Font.mediumSystemFont(11); g.textColor = late ? RED : SUB; g.lineLimit = 1; }
+  if (tag && !small) { const b = r.addStack(); b.size = new Size(xl ? 58 : 50, h); b.centerAlignContent(); b.addSpacer(); const g = b.addText(tag); g.font = Font.mediumSystemFont(xl ? 13 : 11); g.textColor = late ? RED : SUB; g.lineLimit = 1; }
 }
 function lock(open, doneN, total, fam) {
   const w = new ListWidget(); w.url = APP;
@@ -199,13 +217,18 @@ if (config.runsInWidget) {
 } else if (Keychain.contains(KEY) || await askKey()) {
   if ((args.queryParameters || {}).voice) await speak(); else {
   const a = new Alert(); a.title = '금일 체크리스트 위젯'; a.message = '연결됐어요. 홈 화면에 Scriptable 위젯을 추가하고 이 스크립트를 골라 주세요.';
-  ['말로 추가', '중간 크기 미리보기', '큰 크기 미리보기', '브리핑 앱 열기', '비밀번호 다시 넣기'].forEach(x => a.addAction(x)); a.addCancelAction('닫기');
+  ['말로 추가', '특대형 미리보기', '중간 크기 미리보기', '큰 크기 미리보기', '브리핑 앱 열기', '비밀번호 다시 넣기'].forEach(x => a.addAction(x)); a.addCancelAction('닫기');
   const i = await a.presentSheet();
   if (i === 0) await speak();
-  if (i === 1) await (await build('medium')).presentMedium();
-  if (i === 2) await (await build('large')).presentLarge();
-  if (i === 3) Safari.open(APP);
-  if (i === 4) { Keychain.remove(KEY); await askKey(); }
+  if (i === 1) {
+    const w = await build(XL);
+    if (w.presentExtraLargePortrait) await w.presentExtraLargePortrait();
+    else { const n = new Alert(); n.title = '특대형을 쓸 수 없어요'; n.message = 'iOS 27 이상과 최신 Scriptable이 필요해요.'; n.addCancelAction('닫기'); await n.presentAlert(); }
+  }
+  if (i === 2) await (await build('medium')).presentMedium();
+  if (i === 3) await (await build('large')).presentLarge();
+  if (i === 4) Safari.open(APP);
+  if (i === 5) { Keychain.remove(KEY); await askKey(); }
   }
 }
 Script.complete();
